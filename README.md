@@ -1,8 +1,8 @@
-# 🏁 Race Calendar
+# 🏁 Game Plan Calendar
 
-A personal motorsport calendar: see what's racing on any day, where to watch it in the US, and keep a record of every race you've watched and how good it was.
+A personal sports calendar, starting with motorsport: see what's racing on any day, where to watch it in the US, and keep a record of every race you've watched and how good it was.
 
-It started as a tool for one race fan. If other people find it useful, even better.
+It started as a tool for one race fan and is built to grow, with more series and more sports to come. If other people find it useful, even better.
 
 ## What it does
 
@@ -25,7 +25,7 @@ It started as a tool for one race fan. If other people find it useful, even bett
 
 It's a single HTML file with no build step and no install.
 
-- **Online:** turn on GitHub Pages for this repository (Settings → Pages → Branch: `main`). The app will be at `https://notchhris.github.io/race-calendar/`.
+- **Online:** turn on GitHub Pages for this repository (Settings → Pages → Branch: `main`). The app will be at `https://notchhris.github.io/game-plan-calendar/`.
 - **On your computer:** download `index.html` and open it in any browser.
 
 Your watched races, ratings, typed-in times and links are saved in your browser's local storage. They stay on that device and browser only, so use **Back up or restore your calendar** at the bottom of the page to move them somewhere else.

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Race calendar</title>
-<meta name="claude:search" content="A personal motorsport calendar app with the 2027 schedules of ten major racing series and filters by series. Pick a day to see which races are on and where to watch them, save favourite links for each racing series, tick races off as watched and rate them from 1 to 10. Bold red and white racing look on a black background with a month grid beside a day panel. Like a race weekend planner or a motorsport TV guide.">
+<title>Game Plan Calendar</title>
+<meta name="claude:search" content="Game Plan Calendar, a personal sports calendar app with the 2027 schedules of ten major racing series and filters by series. Pick a day to see which races are on and where to watch them, save favourite links for each racing series, tick races off as watched and rate them from 1 to 10. Bold red and white racing look on a black background with a month grid beside a day panel. Like a race weekend planner or a motorsport TV guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -42,7 +42,7 @@ header .sp{flex:1}
 </style>
 <header>
   <div class="wrap">
-    <div><h1>Race <span>calendar</span></h1><p id="greet">What's on, where to watch it, and how good it was.</p></div>
+    <div><h1>Game Plan <span>Calendar</span></h1><p id="greet">What's on, where to watch it, and how good it was.</p></div>
     <span class="sp"></span>
     <div class="hr">
       <button class="me" id="meBtn" aria-label="Profile"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.5" r="4.2" fill="currentColor"/><path d="M3.8 21c.6-4.4 4-7 8.2-7s7.6 2.6 8.2 7z" fill="currentColor"/></svg><span id="meName"></span></button>
@@ -387,11 +387,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .obsc[aria-pressed=true] .ck{background:var(--c);border-color:#fff;color:#fff}
 </style>
 <div id="ob" hidden role="dialog" aria-modal="true" aria-labelledby="obT">
-  <div class="obh"><div class="wrap"><h1>Race <span>calendar</span></h1></div><div class="flag"></div></div>
+  <div class="obh"><div class="wrap"><h1>Game Plan <span>Calendar</span></h1></div><div class="flag"></div></div>
   <div class="obb"><div class="obc">
     <section id="ob1">
       <p class="obs">Step 1 of 2</p>
-      <h2 id="obT">Welcome to your race calendar</h2>
+      <h2 id="obT">Welcome to Game Plan Calendar</h2>
       <p>What should we call you?</p>
       <input id="obName" maxlength="30" placeholder="Your name" autocomplete="given-name" aria-label="Your name">
       <div class="obbar"><button id="obX" hidden>Cancel</button><span class="sp"></span><button class="primary" id="ob1n" disabled>Next</button></div>
@@ -750,7 +750,7 @@ function finishOb(){
 function personalize(){
   const n=uname();
   $('greet').textContent=n?`Hi ${n}! Here's what's on, where to watch it, and how good it was.`:"What's on, where to watch it, and how good it was.";
-  document.title=n?`${n}'s race calendar`:'Race calendar';
+  document.title=n?`${n}'s Game Plan Calendar`:'Game Plan Calendar';
 }
 $('obName').addEventListener('input',()=>{$('ob1n').disabled=!$('obName').value.trim()});
 $('obName').addEventListener('keydown',x=>{if(x.key==='Enter'&&$('obName').value.trim())obStep(2)});
