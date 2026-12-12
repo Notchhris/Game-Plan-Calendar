@@ -1,24 +1,26 @@
 # 🏁 Game Plan Calendar
 
-A personal sports calendar, starting with motorsport: see what's racing on any day, where to watch it in the US, and keep a record of every race you've watched and how good it was.
+A personal sports calendar for NBA, UFC and motorsport: see what's on any day, where to watch it in the US, and keep a record of every race you've watched and how good it was.
 
 It started as a tool for one race fan and is built to grow, with more series and more sports to come. If other people find it useful, even better.
 
 ## What it does
 
-- **Welcome setup:** the first time you open it, it asks your name and which series you follow (each shown with a photo and a short description), then shows a calendar with only those series. Your name personalizes the greeting, the countdown and your ratings.
+- **Welcome setup:** the first time you open it, it asks your name, then which sports you want: **NBA**, **UFC** and **Racing**. Each sport gets its own step: pick your NBA teams, pick your racing series, and UFC needs no picks because every card is added. Your name personalizes the greeting, the countdown and your ratings.
+- **NBA:** your teams' games with tip-off times in Eastern time and the national TV channel (ABC, ESPN, NBC/Peacock, Prime Video), otherwise League Pass or local TV. The 2026–27 schedule is currently loaded through December 31.
+- **UFC:** every upcoming numbered event and Fight Night with early prelims, prelims and main card times when announced, streaming on Paramount+.
 - **Profile:** the person icon in the top right lets you change your name, see your quick stats, or redo the welcome setup.
-- **My series:** a page for each series you follow, with 2027 facts (number of races, next race, where to watch), last season's champion and final driver and team standings, and your saved links.
-- **Discover:** series you don't follow yet, ready to add with one click. Only followed series show in the filters and on the calendar, so adding more series later keeps the main page clean.
+- **My events:** everything you follow on one page: upcoming UFC cards, your NBA teams' next games, and each racing series with 2027 facts, last season's champion and final standings, and your saved links.
+- **Discover:** sports and racing series you don't follow yet. NBA opens a team picker, UFC and racing series add with one click. Only what you follow shows in the filters and on the calendar, so adding more sports later keeps the main page clean.
 - **2027 season, ten series:** Formula 1, NASCAR Cup, MotoGP, IndyCar, WEC, Formula E, WRC, IMSA, WorldSBK and Supercars, taken from each series' official calendar (185 races).
 - **Month calendar:** race weekends show as colored bars across every day they run. The race day is solid and practice days are lighter.
 - **Day view:** click a day to see every event that's on and each session (practice, qualifying, sprint, race) with its start time. When official times aren't out yet, they show "TBA", and you can type one in yourself.
-- **Filters:** show or hide any of your followed series with one click.
+- **Filters:** show or hide any of your NBA teams, UFC or racing series with one click.
 - **Where to watch:** the US broadcaster or streaming service for each race, with a rough monthly subscription price.
 - **Watched & rated tab:** tick a race as watched and rate it from 1 to 10. You'll see your overall average, an average for each series, and your best and lowest rated races.
 - **Countdown:** a live countdown to the next session.
-- **Series links:** save your own links for each series (live timing, streams, forums). They show on every race in that series.
-- **Safe editing:** add, edit or delete races. Deleted races can be restored later from their day.
+- **Links:** save your own links for NBA, UFC and each racing series (live timing, streams, forums). They show on every race in that series.
+- **Safe editing:** add, edit or delete events. Deleted races can be restored later from their day.
 - **Backup:** copy your data out, or paste it back in to restore.
 
 ## How to use it
@@ -62,7 +64,7 @@ Last season's final standings live in the `STAND` list in `index.html`. Once the
 
 ```
 index.html   the whole app: page, styles, season data and code
-img/         one photo per series, used on the welcome, My series and Discover cards
+img/         one photo per racing series, used on the welcome, My events and Discover cards (NBA, UFC and sport images coming)
 README.md    this file
 ```
 
@@ -72,7 +74,7 @@ README.md    this file
 2. Open `index.html` in a browser to test it, since there's nothing to build.
 3. Open a pull request with a short note on what changed.
 
-The season data (`SEASON`, `FMT`, `OFFICIAL`, `PRICES`, `STAND`) sits together near the top of the script, so schedule updates and feature work rarely get in each other's way.
+The season data (`SEASON`, `FMT`, `OFFICIAL`, `PRICES`, `STAND`, `NBA_GAMES`, `UFC_EVENTS`) sits together near the top of the script, so schedule updates and feature work rarely get in each other's way.
 
 ## Ideas for later
 

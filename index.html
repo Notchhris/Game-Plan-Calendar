@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Game Plan Calendar</title>
-<meta name="claude:search" content="Game Plan Calendar, a personal sports calendar app with the 2027 schedules of ten major racing series and filters by series. Pick a day to see which races are on and where to watch them, save favourite links for each racing series, tick races off as watched and rate them from 1 to 10. Bold red and white racing look on a black background with a month grid beside a day panel. Like a race weekend planner or a motorsport TV guide.">
+<meta name="claude:search" content="Game Plan Calendar, a personal sports calendar for NBA teams, UFC cards and ten racing series, with filters and where to watch. Pick a day to see which races are on and where to watch them, save favourite links for each racing series, tick races off as watched and rate them from 1 to 10. Bold red and white racing look on a black background with a month grid beside a day panel. Like a race weekend planner or a motorsport TV guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +38,7 @@ header .hbtn[aria-current=true]{background:#000;border-color:#000}
 .me:hover{background:rgb(0 0 0/.4)}
 #meName:empty{display:none}
 header .sp{flex:1}
-.flag{height:14px;background:repeating-conic-gradient(#141414 0 25%,#fff 0 50%) 0 0/14px 14px;}
+.flag{height:4px;background:#fff}
 </style>
 <header>
   <div class="wrap">
@@ -46,7 +46,7 @@ header .sp{flex:1}
     <span class="sp"></span>
     <div class="hr">
       <button class="me" id="meBtn" aria-label="Profile"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.5" r="4.2" fill="currentColor"/><path d="M3.8 21c.6-4.4 4-7 8.2-7s7.6 2.6 8.2 7z" fill="currentColor"/></svg><span id="meName"></span></button>
-      <div class="hb"><button class="hbtn" id="seriesBtn">My series</button><button class="primary" id="addBtn">+ Add race</button></div>
+      <div class="hb"><button class="hbtn" id="seriesBtn">My events</button><button class="primary" id="addBtn">Add event</button></div>
     </div>
   </div>
   <div class="flag"></div>
@@ -148,7 +148,7 @@ a{color:var(--redink);font-weight:600}
       <h2 id="dayTitle"></h2>
       <p class="sub" id="daySub"></p>
       <div id="dayList"></div>
-      <button id="addDay">+ Add race on this day</button>
+      <button id="addDay">Add event on this day</button>
     </section>
   </div>
 </div>
@@ -241,6 +241,16 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 .follow span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding-left:12px;font-weight:600}
 .follow button{min-height:40px;border:0;background:transparent;color:var(--mute);padding:0 12px}
 #vDisc h3{font-size:24px;margin-top:30px}
+#vDisc h3.dh{margin:26px 0 10px}
+.sc>.ph{aspect-ratio:auto;min-height:220px;height:100%;border-bottom:0}
+.nbag .dcard .nm{font-size:19px;margin:8px 8px 4px}
+.nbag .dcard button{margin:6px 10px 10px;min-height:40px}
+.ulist{list-style:none;margin:0;padding:0}
+.ulist li{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);align-items:baseline}
+.ulist .d{font-weight:700;color:var(--c)}
+.ulist .m{display:block;font-size:13px;color:var(--mute)}
+.ulist .t{font-size:14px;color:var(--mute);text-align:right}
+.sc h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:600}
 </style>
 <style>
 #vSer{margin-top:20px}
@@ -287,10 +297,27 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 #pm .b .sp{flex:1}
 </style>
 <section id="vSer" class="wrap" hidden>
-  <h2 id="serT">My series</h2>
-  <p class="sub">The series on your calendar, with 2027 facts and last season's final standings.</p>
+  <h2 id="serT">My events</h2>
+  <p class="sub">Everything on your calendar: what's next, where to watch it, and the latest standings.</p>
   <div id="serList"></div>
 </section>
+<style>
+#pick{position:fixed;inset:0;z-index:15;background:#000;overflow:auto}
+#pick[hidden]{display:none}
+#pick .pc{width:min(1040px,100%);margin:0 auto;padding:28px 16px 48px}
+#pick h2{font-size:clamp(30px,5vw,44px)}
+#pick .pbar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;padding:14px 0;background:#000;margin-top:16px;border-top:1px solid var(--line)}
+#pick .pbar .sp{flex:1}
+</style>
+<div id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT">
+  <div class="obh"><div class="wrap"><h1>Game Plan <span>Calendar</span></h1></div><div class="flag"></div></div>
+  <div class="pc">
+    <h2 id="pickT">Choose your NBA teams</h2>
+    <p class="ratel">Only your teams' games go on the calendar.</p>
+    <div id="pickGrid"></div>
+    <div class="pbar"><button id="pickAll">Select all</button><span class="sp"></span><button id="pickX">Cancel</button><button class="primary" id="pickSave">Save</button></div>
+  </div>
+</div>
 <div id="pm" hidden>
   <form id="pmForm">
     <h2><span class="av" id="pmAv">?</span>Your profile</h2>
@@ -301,8 +328,8 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 </div>
 <section id="vDisc" class="wrap" hidden>
   <h2 id="dT">Discover more racing</h2>
-  <p class="sub">Series you're not following yet. Add one and it joins your calendar and filters.</p>
-  <div class="dgrid" id="dGrid"></div>
+  <p class="sub">Sports, teams and series you're not following yet. Add one and it joins your calendar and filters.</p>
+  <div id="dGrid"></div>
   <h3>On your calendar</h3>
   <p class="ratel" style="margin:4px 0 0">Remove a series to move it back to Discover. Your ratings for it are kept.</p>
   <div class="follow" id="dFollow"></div>
@@ -375,6 +402,14 @@ footer .b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .obbar .sp{flex:1}
 .obbar .primary{min-width:140px}
 button:disabled{opacity:.45;cursor:not-allowed}
+.ph{display:grid;place-items:center;aspect-ratio:2/1;width:100%;background:repeating-linear-gradient(135deg,var(--soft) 0 12px,var(--card) 12px 24px);color:var(--mute);font-size:13px;font-weight:600;border-bottom:1px solid var(--line)}
+.ph b{font:italic 800 28px/1 "Barlow Condensed",sans-serif;color:var(--ink);opacity:.5}
+.sp3{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))!important}
+.obsc .tag{display:inline-block;margin:0 16px 14px;font-size:13px;font-weight:600;color:var(--c)}
+.conf{font:italic 800 22px/1 "Barlow Condensed",sans-serif;margin:18px 0 8px}
+.nbag{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px}
+.nbag .obsc .ph{aspect-ratio:3/2}
+.nbag .obsc .nm{font-size:19px;margin:8px 8px 10px}
 .obg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px}
 .obsc{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:center;padding:0;overflow:hidden;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:400;min-height:auto}
 .obsc .art svg,.art img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;transition:filter .2s}
@@ -390,18 +425,32 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="obh"><div class="wrap"><h1>Game Plan <span>Calendar</span></h1></div><div class="flag"></div></div>
   <div class="obb"><div class="obc">
     <section id="ob1">
-      <p class="obs">Step 1 of 2</p>
+      <p class="obs obstep"></p>
       <h2 id="obT">Welcome to Game Plan Calendar</h2>
       <p>What should we call you?</p>
       <input id="obName" maxlength="30" placeholder="Your name" autocomplete="given-name" aria-label="Your name">
-      <div class="obbar"><button id="obX" hidden>Cancel</button><span class="sp"></span><button class="primary" id="ob1n" disabled>Next</button></div>
+      <div class="obbar"><button id="obX" hidden>Cancel</button><span class="sp"></span><button class="primary obNext" id="ob1n" disabled>Next</button></div>
+    </section>
+    <section id="obS" hidden>
+      <p class="obs obstep"></p>
+      <h2 id="obST">What do you want on your calendar?</h2>
+      <p>Pick one or more sports. Each one gets its own step next.</p>
+      <div class="obg sp3" id="obSGrid" role="group" aria-label="Sports"></div>
+      <div class="obbar"><span class="sp"></span><button class="obBack">Back</button><button class="primary obNext" id="obSn">Next</button></div>
+    </section>
+    <section id="obN" hidden>
+      <p class="obs obstep"></p>
+      <h2 id="obNT">Which NBA teams do you follow?</h2>
+      <p>Only your teams' games go on the calendar.</p>
+      <div id="obNGrid"></div>
+      <div class="obbar"><button id="obNAll">Select all</button><span class="sp"></span><button class="obBack">Back</button><button class="primary obNext" id="obNn">Next</button></div>
     </section>
     <section id="ob2" hidden>
-      <p class="obs">Step 2 of 2</p>
+      <p class="obs obstep"></p>
       <h2 id="ob2T">Which series do you follow?</h2>
       <p>Pick the ones you want on your calendar. You can change this any time.</p>
       <div class="obg" id="obGrid" role="group" aria-label="Racing series"></div>
-      <div class="obbar"><button id="obAll">Select all</button><span class="sp"></span><button id="ob2b">Back</button><button class="primary" id="ob2n">Show my calendar</button></div>
+      <div class="obbar"><button id="obAll">Select all</button><span class="sp"></span><button class="obBack">Back</button><button class="primary obNext" id="ob2n">Next</button></div>
     </section>
   </div></div>
 </div>
@@ -469,6 +518,10 @@ const OFFICIAL={
 const span=e=>e.sessions&&e.sessions.length?[e.sessions.reduce((a,s)=>s.d<a?s.d:a,e.date),e.sessions.reduce((a,s)=>s.d>a?s.d:a,e.date)]:[e.from&&e.from<e.date?e.from:e.date,e.date];
 // US monthly prices, checked December 2026. They change often.
 const PRICES={
+'Paramount+':'Paramount+ Essential $8.99/mo, no pay-per-view',
+'NBA League Pass / local TV':'League Pass $16.99/mo for out-of-market games; local games on your regional sports network',
+'ABC':'Free over the air on ABC',
+'ABC/ESPN':'Free over the air on ABC; ESPN Unlimited $31.99/mo',
 'Apple TV':'Apple TV $14.99/mo',
 'FOX':'Free over the air on FOX, or FOX One $19.99/mo',
 'FOX Sports':'FOX One $19.99/mo (some races free over the air on FOX)',
@@ -486,7 +539,7 @@ const PRICES={
 'Supercars official stream':'Price on supercars.com'
 };
 const priceFor=w=>PRICES[(w||'').trim()]||'';
-const SC={'Formula 1':'#e10600','NASCAR Cup':'#c77700','MotoGP':'#1f5fd6','IndyCar':'#0a7f8f','WEC':'#7b3fe4','Formula E':'#0090c8','WRC':'#c2185b','IMSA':'#5b6b7a','WorldSBK':'#8a5a2b','Supercars':'#2f7d32'};
+const SC={'NBA':'#1d428a','UFC':'#d20a0a','Formula 1':'#e10600','NASCAR Cup':'#c77700','MotoGP':'#1f5fd6','IndyCar':'#0a7f8f','WEC':'#7b3fe4','Formula E':'#0090c8','WRC':'#c2185b','IMSA':'#5b6b7a','WorldSBK':'#8a5a2b','Supercars':'#2f7d32'};
 
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
@@ -522,6 +575,8 @@ if(!S.p26){
   if(!S.events.some(e=>e.id==='p26-f1-abu'))S.events.push({id:'p26-f1-abu',series:'Formula 1',title:'Abu Dhabi Grand Prix 2026 (season finale)',date:'2026-12-06',time:'',watch:'Apple TV',watchUrl:'',watched:false,rating:null,sessions:[{n:'Practice 1',d:'2026-12-04',t:''},{n:'Practice 2',d:'2026-12-04',t:''},{n:'Practice 3',d:'2026-12-05',t:''},{n:'Qualifying',d:'2026-12-05',t:''},{n:'Race',d:'2026-12-06',t:'08:00'}]});
   S.p26=true;
 }
+if(!Array.isArray(S.sports))S.sports=S.onboarded?['racing']:[];
+if(!Array.isArray(S.nbaTeams))S.nbaTeams=[];
 if(!S.v2){
   for(const e of S.events)if(String(e.id).startsWith('s27-')&&!e.sessions)e.sessions=mk(e.series,e.title,e.date);
   S.v2=true;
@@ -533,15 +588,22 @@ let sel=T;let view=parse(T);view.setDate(1);
 const COLORS=['#d7141a','#1f5fd6','#d08a00','#7b3fe4','#e0560b','#0a8f8f','#c2185b','#2f6f3a'];
 const col=s=>{if(SC[s])return SC[s];let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
 const fol=()=>allSeries().filter(s=>S.followed.includes(s));
-const vis=e=>S.followed.includes(e.series)&&!S.hidden.includes(e.series);
+const vis=e=>{
+  if(e.sport==='nba')return S.sports.includes('nba')&&[e.home,e.away].some(t=>S.nbaTeams.includes(t)&&!S.hidden.includes('NBA:'+t));
+  if(e.sport==='ufc')return S.sports.includes('ufc')&&!S.hidden.includes('UFC');
+  return S.sports.includes('racing')&&S.followed.includes(e.series)&&!S.hidden.includes(e.series);
+};
+const ecol=e=>{if(e.sport==='nba'){const t=[e.home,e.away].find(t=>S.nbaTeams.includes(t))||e.home;return NBA[t]?NBA[t][3]:col('NBA')}return col(e.series)};
+const elab=e=>e.sport==='nba'?`${e.away} @ ${e.home}`:e.series;
 const onDay=(e,d)=>{const[a,b]=span(e);return a<=d&&d<=b};
 const firstT=(e,d)=>{const ts=(e.sessions||[]).filter(s=>s.d===d&&s.t).map(s=>s.t).sort();return ts[0]||(e.date===d&&e.time)||'99'};
 const byDate=d=>S.events.filter(e=>onDay(e,d)&&vis(e)).sort((a,b)=>firstT(a,d).localeCompare(firstT(b,d))||(a.date===d?-1:0)-(b.date===d?-1:0));
-const raceT=e=>{const r=(e.sessions||[]).filter(s=>/race|start|prix/i.test(s.n)&&s.d===e.date);return (r.length&&r[r.length-1].t)||e.time};
+const raceT=e=>{const r=(e.sessions||[]).filter(s=>/race|start|prix|tip-off|main card/i.test(s.n)&&s.d===e.date);return (r.length&&r[r.length-1].t)||e.time};
 const fmtDay=s=>parse(s).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
 const fmtShort=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
 const fmtTime=t=>{if(!t)return 'Time TBA';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
-const allSeries=()=>[...new Set([...S.events.map(e=>e.series),...Object.keys(S.links)])].sort();
+const isRacing=e=>!e.sport||e.sport==='racing';
+const allSeries=()=>[...new Set([...S.events.filter(isRacing).map(e=>e.series),...Object.keys(S.links).filter(k=>k!=='NBA'&&k!=='UFC')])].sort();
 
 function renderCal(){
   $('month').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
@@ -550,7 +612,7 @@ function renderCal(){
   for(let i=0;i<42;i++){
     const d=new Date(start);d.setDate(start.getDate()+i);
     const k=ymd(d);const es=byDate(k);
-    h+=`<button class="cell${d.getMonth()!==view.getMonth()?' out':''}${k===T?' today':''}${k===sel?' sel':''}" data-d="${k}" aria-label="${esc(fmtDay(k))}: ${es.length} race${es.length===1?'':'s'}"><span class="n">${d.getDate()}</span>${es.slice(0,3).map(e=>{const[a,b]=span(e);const c=[e.watched?'w':'',e.date!==k?'pre':'',k!==a?'cl':'',k!==b?'cr':''].filter(Boolean).join(' ');return `<i style="--c:${col(e.series)}"${c?` class="${c}"`:''}>${esc(e.series)}</i>`}).join('')}${es.length>3?`<em>+${es.length-3}</em>`:''}</button>`;
+    h+=`<button class="cell${d.getMonth()!==view.getMonth()?' out':''}${k===T?' today':''}${k===sel?' sel':''}" data-d="${k}" aria-label="${esc(fmtDay(k))}: ${es.length} event${es.length===1?'':'s'}"><span class="n">${d.getDate()}</span>${es.slice(0,3).map(e=>{const[a,b]=span(e);const c=[e.watched?'w':'',e.date!==k?'pre':'',k!==a?'cl':'',k!==b?'cr':''].filter(Boolean).join(' ');return `<i style="--c:${ecol(e)}"${c?` class="${c}"`:''}>${esc(elab(e))}</i>`}).join('')}${es.length>3?`<em>+${es.length-3}</em>`:''}</button>`;
   }
   $('grid').innerHTML=h;
 }
@@ -558,9 +620,9 @@ function renderCal(){
 function card(e){
   const links=S.links[e.series]||[];const u=url(e.watchUrl);const[a,b]=span(e);
   const ss=(e.sessions||[]).map((s,i)=>({...s,i})).sort((x,y)=>(x.d+(x.t||'99')).localeCompare(y.d+(y.t||'99')));
-  return `<article class="ev${e.watched?' done':''}" style="--c:${col(e.series)}">
-  <div class="top"><span class="chip">${esc(e.series)}</span><span class="time">${esc(a===b?fmtTime(raceT(e)):fmtShort(a)+' – '+fmtShort(b))}</span></div>
-  <h3>${esc(e.title)}</h3>
+  return `<article class="ev${e.watched?' done':''}" style="--c:${ecol(e)}">
+  <div class="top"><span class="chip">${esc(e.sport==='nba'?'NBA · '+e.away+' @ '+e.home:e.series)}</span><span class="time">${esc(a===b?fmtTime(raceT(e)):fmtShort(a)+' – '+fmtShort(b))}</span></div>
+  <h3>${esc(e.title)}</h3>${e.venue?`<p class="price">${esc(e.venue)}</p>`:''}
   ${ss.length?`<ul class="sess">${ss.map(s=>`<li class="${s.d===sel?'now':''}"><span class="sd">${esc(fmtShort(s.d))}</span><span class="sn">${esc(s.n)}</span><input type="time" value="${esc(s.t)}" data-st="${e.id}" data-si="${s.i}" aria-label="${esc(s.n+' start time, '+fmtShort(s.d))}"><span class="tba">${s.t?'':'TBA'}</span></li>`).join('')}</ul>`:''}
   <p class="watch">Watch on: <b>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(e.watch||'Watch link')}</a>`:esc(e.watch||'Not set yet')}</b></p>
   ${priceFor(e.watch)?`<p class="price">${esc(priceFor(e.watch))}*</p>`:''}
@@ -576,7 +638,7 @@ function renderDay(){
   const n=es.reduce((c,e)=>c+(e.sessions?e.sessions.filter(s=>s.d===sel).length:(e.date===sel?1:0)),0);
   $('daySub').textContent=(sel===T?fmtDay(sel)+' · ':'')+(es.length?`${es.length} event${es.length===1?'':'s'} · ${n} session${n===1?'':'s'} on this day`:'No races');
   const tr=S.trash.filter(e=>onDay(e,sel));
-  $('dayList').innerHTML=(es.length?es.map(card).join(''):'<p class="empty">Nothing on this day yet.</p>')+(tr.length?`<details class="trash"><summary>Restore deleted races (${tr.length})</summary>${tr.map(e=>`<div class="trow" style="--c:${col(e.series)}"><span><b>${esc(e.title)}</b><br><span class="m">${esc(e.series)}</span></span><button data-rs="${esc(e.id)}">Restore</button></div>`).join('')}</details>`:'');
+  $('dayList').innerHTML=(es.length?es.map(card).join(''):'<p class="empty">Nothing on this day yet.</p>')+(tr.length?`<details class="trash"><summary>Restore deleted events (${tr.length})</summary>${tr.map(e=>`<div class="trow" style="--c:${col(e.series)}"><span><b>${esc(e.title)}</b><br><span class="m">${esc(e.series)}</span></span><button data-rs="${esc(e.id)}">Restore</button></div>`).join('')}</details>`:'');
 }
 
 function renderLower(){
@@ -586,16 +648,23 @@ function renderLower(){
   const avg=r.length?(r.reduce((s,e)=>s+e.rating,0)/r.length).toFixed(1):'–';
   const best=r.slice().sort((a,b)=>b.rating-a.rating)[0];
   $('stats').innerHTML=`<div><b>${w.length}</b><span>Races watched</span></div><div><b>${avg}</b><span>Average rating</span></div><div><b>${best?best.rating:'–'}</b><span>${best?esc('Best: '+best.series+' '+best.title):'Best race'}</span></div>`;
-  const ss=fol();
+  const ss=[...(S.sports.includes('nba')?['NBA']:[]),...(S.sports.includes('ufc')?['UFC']:[]),...(S.sports.includes('racing')?fol():[])];
   const LN=6,shown=linksAll?ss:ss.slice(0,LN);
   $('series').innerHTML=shown.map(s=>{const ls=S.links[s]||[];return `<div class="ser" style="--c:${col(s)}"><h3>${esc(s)}</h3>${ls.length?`<ul>${ls.map(l=>`<li><a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a><button class="ghost" data-dl="${esc(s)}" data-id="${l.id}" aria-label="Remove ${esc(l.label)}">✕</button></li>`).join('')}</ul>`:'<p class="none">No links saved yet.</p>'}</div>`}).join('')+(ss.length>LN?`<button class="more" id="moreLinks" aria-expanded="${linksAll}">${linksAll?'Show less':`Show more (${ss.length-LN})`}</button>`:'');
-  $('seriesList').innerHTML=allSeries().map(s=>`<option value="${esc(s)}">`).join('');
+  $('seriesList').innerHTML=['NBA','UFC',...allSeries()].map(s=>`<option value="${esc(s)}">`).join('');
   $('bk').value=JSON.stringify({events:S.events,links:S.links});
 }
 
+function fkeys(){
+  const k=[];
+  if(S.sports.includes('nba'))S.nbaTeams.slice().sort().forEach(t=>k.push(['NBA:'+t,tname(t),NBA[t]?NBA[t][3]:col('NBA')]));
+  if(S.sports.includes('ufc'))k.push(['UFC','UFC',col('UFC')]);
+  if(S.sports.includes('racing'))fol().forEach(s=>k.push([s,s,col(s)]));
+  return k;
+}
 function renderFilters(){
-  const ss=fol();
-  $('filters').innerHTML=`<span class="fl">Show</span>${ss.map(s=>`<button class="fchip${S.hidden.includes(s)?' off':''}" style="--c:${col(s)}" data-f="${esc(s)}" aria-pressed="${!S.hidden.includes(s)}">${esc(s)}</button>`).join('')}<button class="fall" data-fa="all">All</button><button class="fall" data-fa="none">None</button>`;
+  const ks=fkeys();
+  $('filters').innerHTML=`<span class="fl">Show</span>${ks.map(([s,l,c])=>`<button class="fchip${S.hidden.includes(s)?' off':''}" style="--c:${c}" data-f="${esc(s)}" aria-pressed="${!S.hidden.includes(s)}">${esc(l)}</button>`).join('')}<button class="fall" data-fa="all">All</button><button class="fall" data-fa="none">None</button>`;
 }
 let tab='cal',wSel=null,linksAll=false;
 function setTab(t){
@@ -615,7 +684,7 @@ function renderWatched(){
   const ss=Object.keys(groups).sort((a,b)=>(+avgOf(groups[b].filter(e=>e.rating))||0)-(+avgOf(groups[a].filter(e=>e.rating))||0));
   $('wSeries').innerHTML=ss.length?ss.map(s=>{const g=groups[s],r=g.filter(e=>e.rating),a=avgOf(r);return `<button class="scard" style="--c:${col(s)}" data-ws="${esc(s)}" aria-pressed="${wSel===s}"><span class="nm">${esc(s)}</span><b>${a}</b><span class="bar"><i style="width:${r.length?a*10:0}%"></i></span><span class="m">${g.length} watched · ${r.length} rated</span></button>`}).join(''):'<p class="empty">Tick "Watched" on a race in the calendar and it will show up here.</p>';
   $('wListT').textContent=wSel?wSel+' races watched':'All watched races';
-  $('wList').innerHTML=list.length?list.map(e=>`<button class="wrow" style="--c:${col(e.series)}" data-d="${e.date}"><span class="d">${esc(fmtShort(e.date))}</span><span><span class="t">${esc(e.title)}</span><br><span class="m">${esc(e.series)}</span></span><span class="sc${e.rating?'':' no'}">${e.rating?e.rating+'/10':'Not rated'}</span></button>`).join(''):'<p class="empty">No watched races yet.</p>';
+  $('wList').innerHTML=list.length?list.map(e=>`<button class="wrow" style="--c:${ecol(e)}" data-d="${e.date}"><span class="d">${esc(fmtShort(e.date))}</span><span><span class="t">${esc(e.title)}</span><br><span class="m">${esc(e.series)}</span></span><span class="sc${e.rating?'':' no'}">${e.rating?e.rating+'/10':'Not rated'}</span></button>`).join(''):'<p class="empty">No watched races yet.</p>';
 }
 function nextUp(){
   const now=new Date();let best=null;
@@ -634,7 +703,7 @@ function nextUp(){
 function tickCd(){
   const n=nextUp(),el=$('cd');if(!el)return;
   if(!n){el.hidden=true;return}
-  el.hidden=false;el.dataset.d=n.s.d;el.style.setProperty('--c',col(n.e.series));
+  el.hidden=false;el.dataset.d=n.s.d;el.style.setProperty('--c',ecol(n.e));
   let big;
   if(n.tba){const days=Math.round((n.dt-parse(T))/864e5);big=days<=0?'Today':days===1?'Tomorrow':`${days} days`}
   else{let s=Math.max(0,Math.floor((n.dt-new Date())/1e3));const d=Math.floor(s/86400);s%=86400;const hr=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;big=`${d?d+'d ':''}${pad(hr)}h ${pad(m)}m ${pad(s)}s`}
@@ -645,14 +714,47 @@ let obSel=new Set();
 const uname=()=>(S.user&&S.user.name)||'';
 function openOb(){
   $('obName').value=uname();
-  obSel=new Set(fol());
+  obSel=new Set(fol());sportSel=new Set(S.sports);nbaSel=new Set(S.nbaTeams);
   $('obX').hidden=!S.onboarded;
-  obStep(1);$('ob').hidden=false;document.body.style.overflow='hidden';
+  obStep(0);$('ob').hidden=false;document.body.style.overflow='hidden';
   $('ob1n').disabled=!$('obName').value.trim();$('obName').focus();
 }
-function obStep(n){
-  $('ob1').hidden=n!==1;$('ob2').hidden=n!==2;
-  if(n===2){$('ob2T').textContent=`Which series do you follow, ${$('obName').value.trim()}?`;renderObGrid()}
+let sportSel=new Set(),nbaSel=new Set(),obIdx=0;
+const obSteps=()=>['ob1','obS',...(sportSel.has('nba')?['obN']:[]),...(sportSel.has('racing')?['ob2']:[])];
+function obStep(i){
+  const st=obSteps();obIdx=Math.max(0,Math.min(i,st.length-1));
+  ['ob1','obS','obN','ob2'].forEach(id=>$(id).hidden=id!==st[obIdx]);
+  obLabels();
+  const nm=$('obName').value.trim();
+  if(st[obIdx]==='obS'){$('obST').textContent=`What do you want on your calendar, ${nm}?`;renderSportsGrid()}
+  if(st[obIdx]==='obN'){$('obNT').textContent=`Which NBA teams do you follow, ${nm}?`;renderNbaGrid()}
+  if(st[obIdx]==='ob2'){$('ob2T').textContent=`Which racing series do you follow, ${nm}?`;renderObGrid()}
+  $('ob').scrollTo(0,0);
+}
+function obLabels(){const st=obSteps();
+  document.querySelectorAll('.obstep').forEach(p=>p.textContent=`Step ${obIdx+1} of ${st.length}`);
+  document.querySelectorAll('.obNext').forEach(b=>b.textContent=obIdx===st.length-1&&st[obIdx]!=='ob1'?'Show my calendar':'Next');}
+function obNext(){const st=obSteps();if(obIdx>=st.length-1&&st[obIdx]!=='ob1')finishOb();else obStep(obIdx+1)}
+const ph=(label,big)=>`<span class="ph">${big?`<b>${esc(big)}</b>`:esc(label||'Image coming soon')}</span>`;
+function renderSportsGrid(){
+  $('obSGrid').innerHTML=SORDER.map(k=>{const s=SPORTS[k];return `<button class="obsc" style="--c:${s.c}" data-osp="${k}" aria-pressed="${sportSel.has(k)}">${ph()}<span class="ck">✓</span><span class="nm">${esc(s.name)}</span><span class="ds">${esc(s.desc)}</span><span class="tag">${esc(s.tag)}</span></button>`}).join('');
+  $('obSn').disabled=!sportSel.size;obLabels();
+}
+const nbaGrid=(set,attr)=>['East','West'].map(cf=>`<h3 class="conf">${cf}ern Conference</h3><div class="nbag">${Object.entries(NBA).filter(([,v])=>v[2]===cf).sort((a,b)=>(a[1][0]+a[1][1]).localeCompare(b[1][0]+b[1][1])).map(([a,v])=>`<button class="obsc" style="--c:${v[3]}" ${attr}="${a}" aria-pressed="${set.has(a)}">${ph('',a)}<span class="ck">✓</span><span class="nm">${esc(v[0]+' '+v[1])}</span></button>`).join('')}</div>`).join('');
+let pickSel=new Set();
+function openPick(){pickSel=new Set(S.sports.includes('nba')?S.nbaTeams:[]);renderPick();$('pick').hidden=false;document.body.style.overflow='hidden'}
+function renderPick(){$('pickGrid').innerHTML=nbaGrid(pickSel,'data-pnba');$('pickSave').disabled=!pickSel.size&&!S.sports.includes('nba');$('pickAll').textContent=pickSel.size===30?'Clear all':'Select all';$('pickSave').textContent=pickSel.size?`Save ${pickSel.size} team${pickSel.size===1?'':'s'}`:'Remove NBA'}
+function closePick(){$('pick').hidden=true;document.body.style.overflow=''}
+function savePick(){
+  S.nbaTeams=[...pickSel];
+  if(pickSel.size){if(!S.sports.includes('nba'))S.sports.push('nba')}else S.sports=S.sports.filter(x=>x!=='nba');
+  S.hidden=S.hidden.filter(k=>!k.startsWith('NBA:')||pickSel.has(k.slice(4)));
+  save();closePick();render();toast(pickSel.size?'NBA teams saved':'NBA removed from your calendar');$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);
+}
+function renderNbaGrid(){
+  $('obNGrid').innerHTML=nbaGrid(nbaSel,'data-onba');
+  $('obNn').disabled=!nbaSel.size;
+  $('obNAll').textContent=nbaSel.size===30?'Clear all':'Select all';
 }
 // Original illustrations for the welcome screen (no logos): scene + vehicle per series.
 const DESC={
@@ -681,6 +783,184 @@ const ARTK={
 };
 const PHOTO={'Formula 1':'f1','NASCAR Cup':'nascar','MotoGP':'motogp','IndyCar':'indycar','WEC':'wec','Formula E':'formula-e','WRC':'wrc','IMSA':'imsa','WorldSBK':'worldsbk','Supercars':'supercars'};
 const pic=s=>PHOTO[s]?`<img src="img/${PHOTO[s]}.jpg" alt="${esc(s)} race photo" loading="lazy">`:(ARTK[s]?art(s):'');
+// ---- Sports beyond racing
+const SPORTS={
+nba:{name:'NBA',c:'#1d428a',desc:"Pick your teams and get every game, tip-off time and where it's on.",tag:'You choose your teams next'},
+ufc:{name:'UFC',c:'#d20a0a',desc:'Every numbered event and Fight Night, with start times and where to watch.',tag:'No picks needed: every card is added'},
+racing:{name:'Racing',c:'#e10600',desc:'Formula 1, NASCAR, MotoGP, IndyCar and 6 more series, with sessions and standings.',tag:'You choose your series next'}
+};
+const SORDER=['nba','ufc','racing'];
+// NBA teams: abbreviation -> [city, nickname, conference, color]
+const NBA={ATL:['Atlanta','Hawks','East','#e03a3e'],BOS:['Boston','Celtics','East','#007a33'],BKN:['Brooklyn','Nets','East','#555555'],CHA:['Charlotte','Hornets','East','#1d1160'],CHI:['Chicago','Bulls','East','#ce1141'],CLE:['Cleveland','Cavaliers','East','#860038'],DAL:['Dallas','Mavericks','West','#00538c'],DEN:['Denver','Nuggets','West','#0e2240'],DET:['Detroit','Pistons','East','#c8102e'],GSW:['Golden State','Warriors','West','#1d428a'],HOU:['Houston','Rockets','West','#ce1141'],IND:['Indiana','Pacers','East','#002d62'],LAC:['LA','Clippers','West','#c8102e'],LAL:['Los Angeles','Lakers','West','#552583'],MEM:['Memphis','Grizzlies','West','#5d76a9'],MIA:['Miami','Heat','East','#98002e'],MIL:['Milwaukee','Bucks','East','#00471b'],MIN:['Minnesota','Timberwolves','West','#236192'],NOP:['New Orleans','Pelicans','West','#0c2340'],NYK:['New York','Knicks','East','#f58426'],OKC:['Oklahoma City','Thunder','West','#007ac1'],ORL:['Orlando','Magic','East','#0077c0'],PHI:['Philadelphia','76ers','East','#006bb6'],PHX:['Phoenix','Suns','West','#e56020'],POR:['Portland','Trail Blazers','West','#e03a3e'],SAC:['Sacramento','Kings','West','#5a2d81'],SAS:['San Antonio','Spurs','West','#6b6f72'],TOR:['Toronto','Raptors','East','#ce1141'],UTA:['Utah','Jazz','West','#002b5c'],WAS:['Washington','Wizards','East','#002b5c']};
+const tname=a=>NBA[a]?NBA[a][1]:a;
+// 2026-27 NBA regular season from the NBA's official schedule (by date). Loaded through Dec 31 for now: date|away|home|ET tip-off|national TV
+const NBA_GAMES=`2026-12-12|MIL|MEM|17:00|
+2026-12-12|CHA|WAS|19:00|
+2026-12-12|ORL|PHI|19:30|
+2026-12-12|GSW|CLE|20:00|
+2026-12-12|NYK|MIA|20:30|ABC
+2026-12-12|MIN|PHX|21:00|
+2026-12-12|DEN|UTA|21:30|
+2026-12-12|ATL|POR|22:00|
+2026-12-13|BOS|BKN|15:00|
+2026-12-13|TOR|OKC|15:30|
+2026-12-13|DET|IND|17:00|
+2026-12-13|HOU|CHI|18:00|
+2026-12-13|LAC|SAS|19:00|
+2026-12-13|NOP|SAC|21:00|
+2026-12-14|TOR|CHA|19:00|
+2026-12-14|BKN|DET|19:00|
+2026-12-14|PHI|ORL|19:00|Peacock
+2026-12-14|WAS|BOS|19:30|
+2026-12-14|MIA|CHI|20:00|
+2026-12-14|MIL|DAL|20:00|
+2026-12-14|GSW|MEM|20:00|
+2026-12-14|NYK|HOU|20:30|
+2026-12-14|ATL|PHX|21:00|
+2026-12-14|MIN|UTA|21:00|
+2026-12-14|NOP|LAL|22:00|
+2026-12-15|SAS|CLE|20:00|NBC / Peacock
+2026-12-15|DEN|POR|23:00|NBC / Peacock
+2026-12-16|WAS|BOS|19:00|ESPN
+2026-12-16|LAC|CHA|19:00|
+2026-12-16|PHX|DET|19:00|
+2026-12-16|GSW|IND|19:00|
+2026-12-16|CLE|ORL|19:00|
+2026-12-16|DAL|BKN|19:30|
+2026-12-16|SAS|TOR|19:30|
+2026-12-16|UTA|CHI|20:00|
+2026-12-16|MIA|MEM|20:00|
+2026-12-16|NYK|NOP|20:00|
+2026-12-16|SAC|OKC|20:00|
+2026-12-16|MIL|HOU|20:30|
+2026-12-16|LAL|MIN|21:30|ESPN
+2026-12-17|POR|IND|19:00|
+2026-12-17|DAL|PHI|19:00|
+2026-12-17|ATL|DEN|21:00|
+2026-12-18|OKC|CHA|19:00|
+2026-12-18|LAC|MIA|19:00|Prime Video
+2026-12-18|NYK|WAS|19:00|
+2026-12-18|UTA|BOS|19:30|
+2026-12-18|ORL|BKN|19:30|
+2026-12-18|CLE|DET|19:30|
+2026-12-18|GSW|TOR|19:30|
+2026-12-18|HOU|MEM|20:00|
+2026-12-18|PHX|MIL|20:00|
+2026-12-18|LAL|MIN|20:00|
+2026-12-18|SAC|NOP|20:00|
+2026-12-18|CHI|SAS|20:00|
+2026-12-19|POR|CHA|18:00|
+2026-12-19|ORL|ATL|19:00|
+2026-12-19|CHI|DAL|20:00|
+2026-12-19|LAL|DEN|21:00|
+2026-12-20|WAS|BKN|15:00|
+2026-12-20|HOU|TOR|15:30|
+2026-12-20|PHX|MEM|16:00|
+2026-12-20|UTA|CLE|18:00|
+2026-12-20|SAC|MIA|18:00|
+2026-12-20|OKC|ATL|19:00|
+2026-12-20|SAS|NOP|19:00|
+2026-12-20|DET|BOS|20:00|
+2026-12-20|GSW|MIL|20:00|
+2026-12-20|IND|LAC|22:00|
+2026-12-21|PHI|CHA|19:00|
+2026-12-21|NYK|CLE|19:00|Peacock
+2026-12-21|SAC|ORL|19:00|
+2026-12-21|POR|BKN|19:30|
+2026-12-21|CHI|MIA|19:30|
+2026-12-21|PHX|MIN|20:00|
+2026-12-21|MEM|NOP|20:00|
+2026-12-21|MIL|SAS|20:00|
+2026-12-21|IND|LAL|22:00|
+2026-12-21|DEN|LAC|22:30|
+2026-12-22|TOR|WAS|19:00|
+2026-12-22|DET|OKC|20:00|NBC / Peacock
+2026-12-22|DAL|GSW|22:30|NBC / Peacock
+2026-12-23|DET|ATL|19:00|
+2026-12-23|CHA|ORL|19:00|
+2026-12-23|CLE|WAS|19:00|
+2026-12-23|POR|BOS|19:30|
+2026-12-23|SAS|BKN|19:30|
+2026-12-23|CHI|MIA|19:30|
+2026-12-23|UTA|NYK|19:30|
+2026-12-23|HOU|PHI|19:30|Prime Video
+2026-12-23|TOR|MEM|20:00|
+2026-12-23|MIN|MIL|20:00|
+2026-12-23|OKC|NOP|20:00|
+2026-12-23|IND|PHX|21:00|
+2026-12-23|DEN|LAL|22:00|Prime Video
+2026-12-23|DAL|SAC|22:00|
+2026-12-23|GSW|LAC|22:30|
+2026-12-25|SAS|NYK|12:00|ABC/ESPN
+2026-12-25|MIA|BOS|14:30|ABC/ESPN
+2026-12-25|PHI|LAL|17:00|ABC/ESPN
+2026-12-25|OKC|MIN|20:00|ABC/ESPN
+2026-12-25|DEN|GSW|22:30|ABC/ESPN
+2026-12-26|POR|WAS|13:00|
+2026-12-26|CHA|ATL|15:30|
+2026-12-26|IND|UTA|17:00|
+2026-12-26|NOP|BKN|18:00|
+2026-12-26|TOR|ORL|19:00|
+2026-12-26|DET|CHI|20:00|
+2026-12-26|PHX|DAL|20:00|
+2026-12-26|MEM|LAC|22:30|
+2026-12-27|OKC|HOU|15:30|
+2026-12-27|WAS|CLE|18:00|
+2026-12-27|CHA|MIA|18:00|
+2026-12-27|BKN|NYK|18:00|
+2026-12-27|MIL|ORL|18:00|
+2026-12-27|UTA|SAC|18:00|
+2026-12-27|POR|DET|19:00|
+2026-12-27|ATL|SAS|19:00|
+2026-12-27|IND|DEN|20:00|
+2026-12-27|MIN|GSW|20:30|
+2026-12-27|PHI|LAC|21:00|
+2026-12-27|MEM|LAL|21:00|
+2026-12-28|NOP|TOR|19:30|
+2026-12-28|CLE|BOS|20:00|NBC / Peacock
+2026-12-28|GSW|PHX|21:00|
+2026-12-28|MIN|DEN|22:30|NBC / Peacock
+2026-12-29|CHI|ATL|19:00|
+2026-12-29|ORL|CHA|19:00|
+2026-12-29|LAC|IND|19:00|
+2026-12-29|MIA|DAL|20:00|NBC / Peacock
+2026-12-29|SAS|MEM|20:00|
+2026-12-29|MIL|OKC|20:00|
+2026-12-29|BKN|POR|22:00|
+2026-12-29|PHI|SAC|22:00|
+2026-12-29|HOU|LAL|22:30|NBC / Peacock
+2026-12-30|NOP|DET|19:00|
+2026-12-30|WAS|TOR|19:30|
+2026-12-30|BOS|CHI|20:00|
+2026-12-30|PHI|PHX|21:00|
+2026-12-30|NYK|UTA|21:00|
+2026-12-30|HOU|GSW|22:00|
+2026-12-31|SAS|CHA|13:00|
+2026-12-31|MIL|ATL|15:00|
+2026-12-31|LAC|CLE|15:00|
+2026-12-31|ORL|IND|15:00|
+2026-12-31|DEN|MIN|16:00|Prime Video
+2026-12-31|BKN|SAC|18:00|
+2026-12-31|LAL|NOP|20:00|
+2026-12-31|MIA|OKC|20:00|
+2026-12-31|NYK|PHX|21:00|`;
+// Upcoming UFC events (Paramount+ UFC schedule). [date, title, venue, [[session, ET time]]]
+const UFC_EVENTS=[
+['2026-12-12','UFC 335: Oliveira vs. Lopes','T-Mobile Arena, Las Vegas',[['Early prelims','17:00'],['Prelims','19:00'],['Main card','21:00']]],
+['2027-01-16','UFC Fight Night: Rodriguez vs. Garcia','American Airlines Center, Dallas',[['Prelims',''],['Main card','20:00']]],
+['2027-01-23','UFC Fight Night: Bonfim vs. Brady','Meta APEX, Las Vegas',[['Prelims',''],['Main card','20:00']]],
+['2027-01-30','UFC 336: Van vs. Kape','Scotiabank Arena, Toronto',[['Prelims',''],['Main card','21:00']]],
+['2027-02-06','UFC Fight Night: Salkilld vs. Saint Denis','Afterpay Arena, Sydney',[['Prelims',''],['Main card','20:00']]],
+['2027-02-13','UFC Fight Night: Pyfer vs. Nickal','Rocket Arena, Cleveland',[['Prelims',''],['Main card','20:00']]],
+['2027-02-20','UFC 337 (main event TBA)','Kia Center, Orlando',[['Prelims',''],['Main card','']]],
+['2027-02-27','UFC Fight Night (main event TBA)','Meta APEX, Las Vegas',[['Prelims',''],['Main card','20:00']]]
+];
+{const have=new Set(S.events.map(e=>e.id));
+ for(const l of NBA_GAMES.split('\n')){const[d,a,hm,t,tv]=l.split('|');const id=`nba-${d}-${a}-${hm}`;if(!have.has(id))S.events.push({id,sport:'nba',series:'NBA',home:hm,away:a,title:`${tname(a)} at ${tname(hm)}`,date:d,time:t,watch:tv||'NBA League Pass / local TV',watchUrl:'',watched:false,rating:null,sessions:[{n:'Tip-off',d,t}]})}
+ for(const[d,ti,v,ss]of UFC_EVENTS){const id='ufc-'+d;if(!have.has(id))S.events.push({id,sport:'ufc',series:'UFC',title:ti,venue:v,date:d,time:'',watch:'Paramount+',watchUrl:'',watched:false,rating:null,sessions:ss.map(([n,t])=>({n,d,t}))})}
+}
+for(const[k,u]of[['NBA','https://www.nba.com'],['UFC','https://www.ufc.com']]){const ls=S.links[k]=S.links[k]||[];if(!S['lk'+k]){if(!ls.some(l=>l.url===u))ls.push({id:uid(),label:'Official site',url:u});S['lk'+k]=1}}
+try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
 // Final standings of the most recent season, checked December 2026. [name, team, points]
 const STAND={
 'Formula 1':{season:'2026',champ:'Kimi Antonelli · Mercedes',d:[['Kimi Antonelli','Mercedes','442'],['Max Verstappen','Red Bull','341'],['George Russell','Mercedes','294']],dl:'Drivers',t:[['Mercedes','','736'],['Ferrari','',''],['Red Bull','','']],tl:'Constructors'},
@@ -743,7 +1023,10 @@ function renderObGrid(){
 function closeOb(){$('ob').hidden=true;document.body.style.overflow=''}
 function finishOb(){
   S.user={name:$('obName').value.trim()};
-  S.followed=[...obSel];S.hidden=[];
+  S.sports=SORDER.filter(k=>sportSel.has(k));
+  if(sportSel.has('nba'))S.nbaTeams=[...nbaSel];
+  if(sportSel.has('racing'))S.followed=[...obSel];
+  S.hidden=[];
   S.onboarded=true;save();closeOb();
   if(tab!=='cal')setTab('cal');render();scrollTo(0,0);
 }
@@ -753,22 +1036,48 @@ function personalize(){
   document.title=n?`${n}'s Game Plan Calendar`:'Game Plan Calendar';
 }
 $('obName').addEventListener('input',()=>{$('ob1n').disabled=!$('obName').value.trim()});
-$('obName').addEventListener('keydown',x=>{if(x.key==='Enter'&&$('obName').value.trim())obStep(2)});
+$('obName').addEventListener('keydown',x=>{if(x.key==='Enter'&&$('obName').value.trim())obStep(1)});
 function renderDisc(){
-  const un=allSeries().filter(s=>!S.followed.includes(s));
-  $('discN').textContent=un.length||'';
-  $('dT').textContent=uname()?`Discover more racing, ${uname()}`:'Discover more racing';
-  $('dGrid').innerHTML=un.length?un.map(s=>{
+  const un=allSeries().filter(s=>!S.followed.includes(s)||!S.sports.includes('racing'));
+  const ufcOff=!S.sports.includes('ufc'),nbaOff=!S.sports.includes('nba');
+    $('discN').textContent=(un.length+(ufcOff?1:0)+(nbaOff?1:0))||'';
+  $('dT').textContent=uname()?`Discover more, ${uname()}`:'Discover more';
+  let o='';
+  if(nbaOff)o+=`<h3 class="dh">NBA</h3><div class="dgrid"><div class="dcard" style="--c:${col('NBA')}">${ph('Logo coming soon')}<span class="nm">NBA</span><span class="ds">${esc(SPORTS.nba.desc)}</span><span class="nx">You pick which teams to follow.</span><button data-pick="1">Follow</button></div></div>`;
+  if(ufcOff){const nx=S.events.filter(e=>e.sport==='ufc'&&e.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    o+=`<h3 class="dh">UFC</h3><div class="dgrid"><div class="dcard" style="--c:${col('UFC')}">${ph('Logo coming soon')}<span class="nm">UFC</span><span class="ds">${esc(SPORTS.ufc.desc)}</span><span class="nx">${nx?`Next: <b>${esc(fmtShort(nx.date))}</b>, ${esc(nx.title)}`:''}</span><button data-addsport="ufc">Add to my calendar</button></div></div>`}
+  if(un.length)o+=`<h3 class="dh">Racing series</h3><div class="dgrid">${un.map(s=>{
     const nx=S.events.filter(e=>e.series===s&&e.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];
     const n=S.events.filter(e=>e.series===s&&e.date.startsWith('2027')).length;
-    return `<div class="dcard" style="--c:${col(s)}"><span class="art">${pic(s)}</span><span class="nm">${esc(s)}</span>${DESC[s]?`<span class="ds">${esc(DESC[s])}</span>`:''}<span class="nx">${n} races in 2027${nx?` · next: <b>${esc(fmtShort(nx.date))}</b>, ${esc(nx.title)}`:''}</span><button data-fol="${esc(s)}">+ Add to my calendar</button></div>`}).join(''):`<p class="empty">You're following every series${uname()?', '+esc(uname()):''}. New ones will show up here when they're added.</p>`;
-  $('dFollow').innerHTML=fol().map(s=>`<span style="--c:${col(s)}">${esc(s)}<button data-unf="${esc(s)}" aria-label="Remove ${esc(s)} from my calendar">✕</button></span>`).join('');
+    return `<div class="dcard" style="--c:${col(s)}"><span class="art">${pic(s)}</span><span class="nm">${esc(s)}</span>${DESC[s]?`<span class="ds">${esc(DESC[s])}</span>`:''}<span class="nx">${n} races in 2027${nx?` · next: <b>${esc(fmtShort(nx.date))}</b>, ${esc(nx.title)}`:''}</span><button data-fol="${esc(s)}">Add to my calendar</button></div>`}).join('')}</div>`;
+  $('dGrid').innerHTML=o||`<p class="empty">You're following everything${uname()?', '+esc(uname()):''}. New sports and series will show up here when they're added.</p>`;
+  $('dFollow').innerHTML=fkeys().map(([k,l,c])=>`<span style="--c:${c}">${esc(l)}<button data-unk="${esc(k)}" aria-label="Remove ${esc(l)} from my calendar">✕</button></span>`).join('')||'<p class="ratel">Nothing yet.</p>';
 }
 function renderSeries(){
   const ss=fol();
-  $('serT').textContent=uname()?`${uname()}'s series`:'My series';
+  $('serT').textContent=uname()?`${uname()}'s events`:'My events';
   const li=(r,i)=>`<li><span class="p">${i+1}</span><span class="n">${esc(r[0])}${r[1]?`<span class="tm">${esc(r[1])}</span>`:''}</span><span class="pt">${r[2]?esc(r[2])+(/^[−-]/.test(r[2])?'':' pts'):''}</span></li>`;
-  $('serList').innerHTML=ss.length?ss.map(s=>{
+  const racingOn=S.sports.includes('racing');
+  let pre='';
+  if(S.sports.includes('ufc')){
+    const ev=S.events.filter(e=>e.sport==='ufc');const up=ev.filter(e=>e.date>=T).sort((a,b)=>a.date.localeCompare(b.date));
+    const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);const mc=e=>{const s=(e.sessions||[]).find(s=>/main card/i.test(s.n));return s&&s.t?fmtTime(s.t):'Time TBA'};
+    pre+=`<article class="sc" style="--c:${col('UFC')}">${ph('Logo coming soon')}<div class="bd"><h3>UFC</h3><p class="ds">${esc(SPORTS.ufc.desc)}</p>
+      <div class="facts"><div><b>${up.length}</b><span>Upcoming cards</span></div><div><b>${up[0]?esc(fmtShort(up[0].date)):'–'}</b><span>${up[0]?esc('Next: '+up[0].title):'Next card'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Cards you watched'}</span></div><div><b style="font-size:19px">Paramount+</b><span>${esc(priceFor('Paramount+'))}*</span></div></div>
+      <h4>Upcoming cards</h4><ol class="ulist">${up.map(e=>`<li><span class="d">${esc(fmtShort(e.date))}</span><span>${esc(e.title)}<span class="m">${esc(e.venue||'')}</span></span><span class="t">Main card ${esc(mc(e))}</span></li>`).join('')}</ol>
+      <div class="scl"><a href="https://www.ufc.com/events" target="_blank" rel="noopener">Official site ↗</a><span class="sp"></span><button class="ghost" data-unk="UFC">Remove from my calendar</button></div></div></article>`;
+  }
+  if(S.sports.includes('nba'))S.nbaTeams.slice().sort((a,b)=>(NBA[a][0]+NBA[a][1]).localeCompare(NBA[b][0]+NBA[b][1])).forEach(t=>{
+    const v=NBA[t];const ev=S.events.filter(e=>e.sport==='nba'&&(e.home===t||e.away===t));
+    const up=ev.filter(e=>e.date>=T).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);
+    const nt=up.find(e=>e.watch&&e.watch!=='NBA League Pass / local TV');
+    pre+=`<article class="sc" style="--c:${v[3]}">${ph('',t)}<div class="bd"><h3>${esc(v[0]+' '+v[1])}</h3><p class="ds">NBA · ${v[2]}ern Conference</p>
+      <div class="facts"><div><b>${up.length}</b><span>Upcoming games loaded</span></div><div><b>${up[0]?esc(fmtShort(up[0].date)):'–'}</b><span>${up[0]?esc('Next: '+(up[0].home===t?'vs '+tname(up[0].away):'at '+tname(up[0].home))):'Next game'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Games you watched'}</span></div>${nt?`<div><b style="font-size:19px">${esc(nt.watch)}</b><span>Next national TV game: ${esc(fmtShort(nt.date))}</span></div>`:''}</div>
+      <h4>Next games</h4><ol class="ulist">${up.slice(0,5).map(e=>`<li><span class="d">${esc(fmtShort(e.date))}</span><span>${esc(e.home===t?'vs '+tname(e.away):'at '+tname(e.home))}<span class="m">${esc(e.watch)}</span></span><span class="t">${esc(fmtTime(e.time))}</span></li>`).join('')||'<li><span></span><span class="m">No games loaded yet.</span><span></span></li>'}</ol>
+      <div class="scl"><a href="https://www.nba.com/schedule" target="_blank" rel="noopener">NBA schedule ↗</a><button class="ghost" data-pick="1">Change NBA teams</button><span class="sp"></span><button class="ghost" data-unk="NBA:${t}">Remove from my calendar</button></div></div></article>`;
+  });
+  const rc=racingOn?ss:[];
+  $('serList').innerHTML=(pre||rc.length)?pre+rc.map(s=>{
     const ev=S.events.filter(e=>e.series===s);
     const n27=ev.filter(e=>e.date.startsWith('2027')).length;
     const nx=ev.filter(e=>e.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];
@@ -780,9 +1089,9 @@ function renderSeries(){
       <div class="facts"><div><b>${n27}</b><span>Races in 2027</span></div><div><b>${nx?esc(fmtShort(nx.date)):'–'}</b><span>${nx?esc('Next: '+nx.title):'Next race'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Races you watched'}</span></div>${watch?`<div><b style="font-size:19px">${esc(watch)}</b><span>${esc(priceFor(watch)||'Where to watch')}${priceFor(watch)?'*':''}</span></div>`:''}</div>
       ${st?`<div class="champ"><span class="tr" aria-hidden="true">🏆</span><div><b>${esc(st.champ)}</b><span>${esc(st.season)} champion</span></div></div>
       <div class="stg"><div><h4>${esc(st.season+' final · '+st.dl)}</h4><ol>${st.d.map(li).join('')}</ol></div>${st.t?`<div><h4>${esc(st.season+' final · '+st.tl)}</h4><ol>${st.t.map(li).join('')}</ol></div>`:''}</div>`:''}
-      <div class="scl">${ls.map(l=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}<span class="sp"></span><button class="ghost" data-unf="${esc(s)}">Remove from my calendar</button></div>
-    </div></article>`}).join('')+`<p class="srcn">Standings are each series' final results from last season, checked in December 2026. 2027 standings will replace them once the season starts. *Prices may change.</p>`
-    :`<p class="empty">You're not following any series yet. Pick some on the Discover tab.</p>`;
+      <div class="scl">${ls.map(l=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}<span class="sp"></span><button class="ghost" data-unk="${esc(s)}">Remove from my calendar</button></div>
+    </div></article>`}).join('')+`<p class="srcn">${rc.length?"Racing standings are each series' final results from last season, checked in December 2026; 2027 standings replace them once the season starts. ":''}${S.sports.includes('nba')?'The NBA schedule is loaded through December 31 for now. ':''}*Prices may change.</p>`
+    :`<p class="empty">You're not following anything yet. Pick some on the Discover tab.</p>`;
 }
 function openPm(){
   $('pmName').value=uname();$('pmAv').textContent=(uname()[0]||'?').toUpperCase();
@@ -815,7 +1124,7 @@ $('evForm').addEventListener('submit',x=>{
   x.preventDefault();
   const d={series:$('fSeries').value.trim(),title:$('fTitle').value.trim(),date:$('fDate').value,time:$('fTime').value,watch:$('fWatch').value.trim(),watchUrl:$('fUrl').value.trim(),from:$('fFrom').value};
   if(editing&&editing.sessions&&d.date!==editing.date){const n=Math.round((parse(d.date)-parse(editing.date))/864e5);editing.sessions.forEach(s=>{s.d=addD(s.d,n)})}
-  if(editing&&editing.sessions&&d.time){const r=editing.sessions.filter(s=>/race|start|prix/i.test(s.n));if(r.length)r[r.length-1].t=d.time}
+  if(editing&&editing.sessions&&d.time){const r=editing.sessions.filter(s=>/race|start|prix|tip-off|main card/i.test(s.n));if(r.length)r[r.length-1].t=d.time}
   if(d.series&&!S.followed.includes(d.series))S.followed.push(d.series);
   if(editing)Object.assign(editing,d);else S.events.push({id:uid(),...d,watched:false,rating:null});
   sel=d.date;view=parse(d.date);view.setDate(1);
@@ -833,7 +1142,7 @@ $('todayBtn').addEventListener('click',()=>{sel=T;view=parse(T);view.setDate(1);
 $('linkForm').addEventListener('submit',x=>{
   x.preventDefault();
   const s=$('lSeries').value.trim();
-  if(!S.followed.includes(s))S.followed.push(s);
+  if(s==='NBA'||s==='UFC'){const k=s.toLowerCase();if(!S.sports.includes(k))S.sports.push(k)}else if(!S.followed.includes(s)){S.followed.push(s);if(!S.sports.includes('racing'))S.sports.push('racing')}
   (S.links[s]=S.links[s]||[]).push({id:uid(),label:$('lLabel').value.trim(),url:$('lUrl').value.trim()});
   $('lLabel').value='';$('lUrl').value='';
   save();render();
@@ -845,19 +1154,33 @@ document.addEventListener('click',x=>{
   if(b.dataset.rs){const t=S.trash.find(e=>e.id===b.dataset.rs);if(t){S.trash=S.trash.filter(e=>e!==t);S.events.push(t);save();render();toast('Race restored');$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000)}return}
   if(b.id==='moreLinks'){linksAll=!linksAll;renderLower();return}
   if(b.dataset.obs!==undefined){const s=b.dataset.obs;obSel.has(s)?obSel.delete(s):obSel.add(s);renderObGrid();return}
-  if(b.id==='ob1n'){obStep(2);return}
-  if(b.id==='ob2b'){obStep(1);return}
-  if(b.id==='ob2n'){finishOb();return}
+  if(b.classList.contains('obNext')){obNext();return}
+  if(b.classList.contains('obBack')){obStep(obIdx-1);return}
+  if(b.dataset.osp){const k=b.dataset.osp;sportSel.has(k)?sportSel.delete(k):sportSel.add(k);renderSportsGrid();return}
+  if(b.dataset.onba){const a=b.dataset.onba;nbaSel.has(a)?nbaSel.delete(a):nbaSel.add(a);renderNbaGrid();return}
+  if(b.id==='obNAll'){nbaSel=nbaSel.size===30?new Set():new Set(Object.keys(NBA));renderNbaGrid();return}
   if(b.id==='obX'){closeOb();return}
   if(b.id==='obAll'){obSel=obSel.size===allSeries().length?new Set():new Set(allSeries());renderObGrid();return}
   if(b.id==='seriesBtn'){setTab('series');scrollTo(0,0);return}
   if(b.id==='meBtn'){openPm();return}
-  if(b.dataset.fol){const s=b.dataset.fol;if(!S.followed.includes(s))S.followed.push(s);S.hidden=S.hidden.filter(x=>x!==s);save();render();toast(`${s} added to your calendar`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
+  if(b.dataset.pick){openPick();return}
+  if(b.dataset.pnba){const a=b.dataset.pnba;pickSel.has(a)?pickSel.delete(a):pickSel.add(a);renderPick();return}
+  if(b.id==='pickAll'){pickSel=pickSel.size===30?new Set():new Set(Object.keys(NBA));renderPick();return}
+  if(b.id==='pickX'){closePick();return}
+  if(b.id==='pickSave'){savePick();return}
+  if(b.dataset.addsport){const k=b.dataset.addsport;if(!S.sports.includes(k))S.sports.push(k);save();render();toast(`${SPORTS[k].name} added to your calendar`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
+  if(b.dataset.folt){const t=b.dataset.folt;if(!S.sports.includes('nba'))S.sports.push('nba');if(!S.nbaTeams.includes(t))S.nbaTeams.push(t);save();render();toast(`${tname(t)} added to your calendar`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
+  if(b.dataset.unk){const k=b.dataset.unk;let l=k;
+    if(k==='UFC'){S.sports=S.sports.filter(x=>x!=='ufc')}
+    else if(k.startsWith('NBA:')){const t=k.slice(4);l=tname(t);S.nbaTeams=S.nbaTeams.filter(x=>x!==t);if(!S.nbaTeams.length)S.sports=S.sports.filter(x=>x!=='nba')}
+    else{S.followed=S.followed.filter(x=>x!==k)}
+    S.hidden=S.hidden.filter(x=>x!==k);save();render();toast(`${l} moved to Discover`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
+  if(b.dataset.fol){const s=b.dataset.fol;if(!S.sports.includes('racing'))S.sports.push('racing');if(!S.followed.includes(s))S.followed.push(s);S.hidden=S.hidden.filter(x=>x!==s);save();render();toast(`${s} added to your calendar`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
   if(b.dataset.unf){const s=b.dataset.unf;S.followed=S.followed.filter(x=>x!==s);S.hidden=S.hidden.filter(x=>x!==s);save();render();toast(`${s} moved to Discover`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
   if(b.dataset.tab){setTab(b.dataset.tab);return}
   if(b.dataset.ws!==undefined){wSel=wSel===b.dataset.ws?null:b.dataset.ws;renderWatched();return}
   if(b.dataset.f){const s=b.dataset.f;S.hidden=S.hidden.includes(s)?S.hidden.filter(x=>x!==s):[...S.hidden,s];save();render();return}
-  if(b.dataset.fa){S.hidden=b.dataset.fa==='all'?[]:fol();save();render();return}
+  if(b.dataset.fa){S.hidden=b.dataset.fa==='all'?[]:fkeys().map(k=>k[0]);save();render();return}
   if(b.dataset.d){if(tab!=='cal'){setTab('cal');scrollTo(0,0)}sel=b.dataset.d;const d=parse(sel);if(d.getMonth()!==view.getMonth()||d.getFullYear()!==view.getFullYear()){view=d;view.setDate(1)}render();if((b.classList.contains('row')&&innerWidth<900)||b.id==='cd')$('day').scrollIntoView({behavior:'smooth'});}
   else if(b.dataset.e)openForm(find(b.dataset.e));
   else if(b.dataset.x){const i=S.events.findIndex(e=>e.id===b.dataset.x);lastDel={e:S.events[i],i};S.trash=[S.events[i],...S.trash].slice(0,100);S.events.splice(i,1);save();render();toast('Race deleted')}
