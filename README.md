@@ -19,7 +19,7 @@ It started as a tool for one race fan and is built to grow, with more series and
 - **Where to watch:** the US broadcaster or streaming service for each race, with a rough monthly subscription price.
 - **Watched & rated tab:** tick a race as watched and rate it from 1 to 10. You'll see your overall average, an average for each series, and your best and lowest rated races.
 - **Countdown:** a live countdown to the next session.
-- **Links:** save your own links for NBA, UFC and each racing series (live timing, streams, forums). They show on every race in that series.
+- **Links:** save your own links for NBA, UFC and each racing series (live timing, streams, forums). They show on every event in that series. Add one straight from any event with **Add a link for every … event**, and tick **Make it my "Watch on" link** to use it as the watch link on all of that series' events. Click **Edit** on an event to change the watch link for the whole series or delete any saved link.
 - **Safe editing:** add, edit or delete events. Deleted races can be restored later from their day.
 - **Backup:** copy your data out, or paste it back in to restore.
 
@@ -64,7 +64,8 @@ Last season's final standings live in the `STAND` list in `index.html`. Once the
 
 ```
 index.html   the whole app: page, styles, season data and code
-img/         one photo per racing series, used on the welcome, My events and Discover cards (NBA, UFC and sport images coming)
+img/         one wide photo per racing series, used on the welcome and Discover cards (NBA, UFC and sport images coming)
+img/sq/      square crops of the same photos, used on the My events cards
 README.md    this file
 ```
 

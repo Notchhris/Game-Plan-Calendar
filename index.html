@@ -121,6 +121,7 @@ header .sp{flex:1}
 .watch b{font-weight:600}
 .price{font-size:14px;color:var(--mute)}
 a{color:var(--redink);font-weight:600}
+.evl{margin-top:4px;font-size:15px}.evl summary{cursor:pointer;color:var(--mute);font-weight:600;min-height:44px;display:flex;align-items:center}.evl summary:hover{color:#fff}.alf{display:grid;gap:8px;padding:4px 0 8px}.alf .chk input{width:22px}.alf button{justify-self:start}
 .links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}
 .acts{display:flex;align-items:center;gap:4px;margin-top:8px;flex-wrap:wrap}
 .acts .sp{flex:1}
@@ -192,7 +193,7 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
   </section>
   <section class="panel">
     <h2>Series links</h2>
-    <p class="ratel" style="margin-top:0">Save sites you use for each series, like timing pages or streams. They show on every race in that series.</p>
+    <p class="ratel" style="margin-top:0">Save sites you use for each series, like timing pages or streams. They show on every event in that series.</p>
     <div id="series"></div>
     <form class="addl" id="linkForm">
       <input class="full" id="lSeries" list="seriesList" placeholder="Series, e.g. Formula 1" required aria-label="Series">
@@ -242,7 +243,7 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 .follow button{min-height:40px;border:0;background:transparent;color:var(--mute);padding:0 12px}
 #vDisc h3{font-size:24px;margin-top:30px}
 #vDisc h3.dh{margin:26px 0 10px}
-.sc>.ph{aspect-ratio:auto;min-height:220px;height:100%;border-bottom:0}
+.sc>.ph{aspect-ratio:1}
 .nbag .dcard .nm{font-size:19px;margin:8px 8px 4px}
 .nbag .dcard button{margin:6px 10px 10px;min-height:40px}
 .ulist{list-style:none;margin:0;padding:0}
@@ -257,9 +258,14 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 #vSer>h2{font-size:clamp(32px,5vw,46px)}
 #vSer>.sub{color:var(--mute);margin:6px 0 18px}
 .sc{display:grid;gap:0;border:2px solid var(--c);border-radius:16px;background:var(--card);overflow:hidden;margin-bottom:18px}
-@media(min-width:860px){.sc{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr)}}
-.sc .art img,.sc .art svg{height:100%;min-height:220px;aspect-ratio:auto}
-.sc .bd{padding:18px 20px 20px}
+.sc{grid-template-columns:clamp(110px,26vw,240px) minmax(0,1fr);padding:18px;gap:0 20px}
+.sc>.sq{grid-row:1;grid-column:1;align-self:start;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft)}
+.sc>.sq img,.sc>.sq svg{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1}
+.sc>.sq.ph{min-height:0;height:auto;border:0}
+.sc .bd{grid-row:1;grid-column:2;padding:0;align-self:center}
+.sc .bd2{grid-column:1/-1;padding-top:18px}
+@media(max-width:620px){.sc{grid-template-columns:96px minmax(0,1fr);gap:0 14px}.sc .bd{display:contents}.sc>.sq{grid-row:1/3}.sc .bd h3{grid-column:2;grid-row:1;font-size:28px}.sc .bd .ds{grid-column:2;grid-row:2;font-size:15px}.sc .bd .facts{grid-column:1/-1;grid-row:3;grid-template-columns:1fr 1fr;margin-top:12px}.sc .bd2{grid-row:4}}
+.sc .bd2>.facts{margin-top:0}
 .sc h3{font-size:34px;display:flex;align-items:center;gap:10px}
 .sc .ds{color:var(--mute);margin:6px 0 14px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px}
@@ -337,9 +343,9 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 <section id="vWatched" class="wrap" hidden>
   <div class="big" id="wBig"></div>
   <h2>By series</h2>
-  <p class="ratel" style="margin:0">Click a series to see its own numbers and races. Click it again to go back to all series.</p>
+  <p class="ratel" style="margin:0">Click a series to see its own numbers and events. Click it again to go back to all series.</p>
   <div class="sgrid" id="wSeries"></div>
-  <h2 id="wListT">Watched races</h2>
+  <h2 id="wListT">Watched events</h2>
   <div class="panel" id="wList"></div>
 </section>
 
@@ -354,7 +360,7 @@ footer .b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 <footer class="wrap">
   <details>
     <summary>Back up or restore your calendar</summary>
-    <p>Your races are saved in this browser only. Copy a backup to keep them safe, or paste one in to restore.</p>
+    <p>Your events are saved in this browser only. Copy a backup to keep them safe, or paste one in to restore.</p>
     <textarea id="bk" aria-label="Backup data"></textarea>
     <div class="b"><button id="copyBk">Copy backup</button><button id="loadBk">Restore from box</button><span id="bkMsg"></span></div>
   </details>
@@ -374,17 +380,20 @@ footer .b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 </style>
 <div id="modal" hidden>
   <form id="evForm">
-    <h2 id="mTitle">Add race</h2>
+    <h2 id="mTitle">Add event</h2>
     <label>Series<input id="fSeries" list="seriesList" required placeholder="e.g. MotoGP"></label>
-    <label>Event<input id="fTitle" required placeholder="e.g. Qualifying, Main race"></label>
-    <div class="two"><label>Race day<input id="fDate" type="date" required></label><label>Race start time<input id="fTime" type="time"></label></div>
-    <label id="fFromL">First day of the weekend (optional)<input id="fFrom" type="date"></label>
+    <label>Event<input id="fTitle" required placeholder="e.g. Qualifying, Main card"></label>
+    <div class="two"><label>Event day<input id="fDate" type="date" required></label><label>Start time<input id="fTime" type="time"></label></div>
+    <label id="fFromL">First day, if it runs over several days (optional)<input id="fFrom" type="date"></label>
     <label>Where to watch<input id="fWatch" placeholder="e.g. TV channel or streaming service"></label>
     <label>Watch link (optional)<input id="fUrl" inputmode="url" placeholder="Website address"></label>
-    <div class="b"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit">Save race</button></div>
+    <label class="chk" id="fAllL"><input type="checkbox" id="fAll"> <span id="fAllT">Use this link for every event in this series</span></label>
+    <div id="fLinks"></div>
+    <div class="b"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit">Save event</button></div>
   </form>
 </div>
 <style>
+#evForm #fAllL{display:flex;flex-direction:row;align-items:center;gap:10px;font-weight:600}#evForm #fAllL input{width:22px;min-height:22px;flex:none}#fFromL[hidden]{display:none!important}#fLinks h3{font-size:14px;color:var(--mute);margin:6px 0 4px;font-family:inherit;font-style:normal}#fLinks ul{list-style:none;margin:0;padding:0}#fLinks li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0}#fLinks li span{flex:1;overflow-wrap:anywhere;font-size:15px}#fLinks li small{display:block;color:var(--mute);font-size:13px}#fLinks button{min-height:40px}
 #ob{position:fixed;inset:0;z-index:20;background:#000;overflow:auto;display:flex;flex-direction:column}
 #ob[hidden]{display:none}
 .obh{background:var(--red);color:#fff}
@@ -544,7 +553,7 @@ const SC={'NBA':'#1d428a','UFC':'#d20a0a','Formula 1':'#e10600','NASCAR Cup':'#c
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!Array.isArray(S.events))S={events:[],links:{}};
-if(!S.links)S.links={};
+if(!S.links)S.links={};if(!S.wlink)S.wlink={};
 if(!Array.isArray(S.hidden))S.hidden=[];
 if(!Array.isArray(S.trash))S.trash=[];
 if(!Array.isArray(S.followed)){
@@ -617,16 +626,18 @@ function renderCal(){
   $('grid').innerHTML=h;
 }
 
+const myW=s=>{const id=(S.wlink||{})[s];return id?(S.links[s]||[]).find(l=>l.id===id):null};
 function card(e){
-  const links=S.links[e.series]||[];const u=url(e.watchUrl);const[a,b]=span(e);
+  const mw=myW(e.series);const links=(S.links[e.series]||[]).filter(l=>l!==mw);const own=!e.watchUrl&&mw;const u=url(e.watchUrl)||(mw?url(mw.url):'');const sn=e.sport==='nba'?'NBA':e.series;const[a,b]=span(e);
   const ss=(e.sessions||[]).map((s,i)=>({...s,i})).sort((x,y)=>(x.d+(x.t||'99')).localeCompare(y.d+(y.t||'99')));
   return `<article class="ev${e.watched?' done':''}" style="--c:${ecol(e)}">
   <div class="top"><span class="chip">${esc(e.sport==='nba'?'NBA · '+e.away+' @ '+e.home:e.series)}</span><span class="time">${esc(a===b?fmtTime(raceT(e)):fmtShort(a)+' – '+fmtShort(b))}</span></div>
   <h3>${esc(e.title)}</h3>${e.venue?`<p class="price">${esc(e.venue)}</p>`:''}
   ${ss.length?`<ul class="sess">${ss.map(s=>`<li class="${s.d===sel?'now':''}"><span class="sd">${esc(fmtShort(s.d))}</span><span class="sn">${esc(s.n)}</span><input type="time" value="${esc(s.t)}" data-st="${e.id}" data-si="${s.i}" aria-label="${esc(s.n+' start time, '+fmtShort(s.d))}"><span class="tba">${s.t?'':'TBA'}</span></li>`).join('')}</ul>`:''}
-  <p class="watch">Watch on: <b>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(e.watch||'Watch link')}</a>`:esc(e.watch||'Not set yet')}</b></p>
-  ${priceFor(e.watch)?`<p class="price">${esc(priceFor(e.watch))}*</p>`:''}
-  ${links.length?`<p class="links">${links.map(l=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</p>`:''}
+  <p class="watch">Watch on: <b>${u?`<a href="${esc(u)}" rel="noopener">${esc(!e.watchUrl&&mw?mw.label:(e.watch||'Watch link'))} ↗</a>`:esc(e.watch||'Not set yet')}</b></p>
+  ${!own&&priceFor(e.watch)?`<p class="price">${esc(priceFor(e.watch))}*</p>`:''}
+  ${links.length?`<p class="links">${links.map(l=>`<a href="${esc(url(l.url))}" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</p>`:''}
+  <details class="evl"><summary>Add a link for every ${esc(sn)} event</summary><form class="alf" data-al="${esc(e.series)}"><input name="u" inputmode="url" placeholder="Website address" required aria-label="Website address"><input name="l" placeholder="Name, e.g. My ${esc(sn)} stream" aria-label="Link name"><label class="chk"><input type="checkbox" name="w"${mw?'':' checked'}> Make it my “Watch on” link</label><button class="primary">Save link</button><p class="price">It shows on all ${esc(sn)} events and in Series links, where you can remove it.</p></form></details>
   <div class="acts"><label class="chk"><input type="checkbox" data-w="${e.id}"${e.watched?' checked':''}> Watched</label><span class="sp"></span><button class="ghost" data-e="${e.id}">Edit</button><button class="ghost" data-x="${e.id}">Delete</button></div>
   ${e.watched?`<p class="ratel">${e.rating?`Your rating: <b>${e.rating}/10</b>`:'How was it? Rate 1 to 10'}</p><div class="rate" role="group" aria-label="Rating out of 10">${Array.from({length:10},(_,i)=>{const v=i+1;return `<button data-r="${e.id}" data-v="${v}" class="${e.rating===v?'on':e.rating&&v<e.rating?'fill':''}" aria-pressed="${e.rating===v}">${v}</button>`}).join('')}</div>`:''}
   </article>`;
@@ -636,7 +647,7 @@ function renderDay(){
   const es=byDate(sel);
   $('dayTitle').textContent=sel===T?'Today':fmtDay(sel);
   const n=es.reduce((c,e)=>c+(e.sessions?e.sessions.filter(s=>s.d===sel).length:(e.date===sel?1:0)),0);
-  $('daySub').textContent=(sel===T?fmtDay(sel)+' · ':'')+(es.length?`${es.length} event${es.length===1?'':'s'} · ${n} session${n===1?'':'s'} on this day`:'No races');
+  $('daySub').textContent=(sel===T?fmtDay(sel)+' · ':'')+(es.length?`${es.length} event${es.length===1?'':'s'} · ${n} session${n===1?'':'s'} on this day`:'No events');
   const tr=S.trash.filter(e=>onDay(e,sel));
   $('dayList').innerHTML=(es.length?es.map(card).join(''):'<p class="empty">Nothing on this day yet.</p>')+(tr.length?`<details class="trash"><summary>Restore deleted events (${tr.length})</summary>${tr.map(e=>`<div class="trow" style="--c:${col(e.series)}"><span><b>${esc(e.title)}</b><br><span class="m">${esc(e.series)}</span></span><button data-rs="${esc(e.id)}">Restore</button></div>`).join('')}</details>`:'');
 }
@@ -647,12 +658,12 @@ function renderLower(){
   const w=S.events.filter(e=>e.watched);const r=w.filter(e=>e.rating);
   const avg=r.length?(r.reduce((s,e)=>s+e.rating,0)/r.length).toFixed(1):'–';
   const best=r.slice().sort((a,b)=>b.rating-a.rating)[0];
-  $('stats').innerHTML=`<div><b>${w.length}</b><span>Races watched</span></div><div><b>${avg}</b><span>Average rating</span></div><div><b>${best?best.rating:'–'}</b><span>${best?esc('Best: '+best.series+' '+best.title):'Best race'}</span></div>`;
+  $('stats').innerHTML=`<div><b>${w.length}</b><span>Events watched</span></div><div><b>${avg}</b><span>Average rating</span></div><div><b>${best?best.rating:'–'}</b><span>${best?esc('Best: '+best.series+' '+best.title):'Best race'}</span></div>`;
   const ss=[...(S.sports.includes('nba')?['NBA']:[]),...(S.sports.includes('ufc')?['UFC']:[]),...(S.sports.includes('racing')?fol():[])];
   const LN=6,shown=linksAll?ss:ss.slice(0,LN);
-  $('series').innerHTML=shown.map(s=>{const ls=S.links[s]||[];return `<div class="ser" style="--c:${col(s)}"><h3>${esc(s)}</h3>${ls.length?`<ul>${ls.map(l=>`<li><a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a><button class="ghost" data-dl="${esc(s)}" data-id="${l.id}" aria-label="Remove ${esc(l.label)}">✕</button></li>`).join('')}</ul>`:'<p class="none">No links saved yet.</p>'}</div>`}).join('')+(ss.length>LN?`<button class="more" id="moreLinks" aria-expanded="${linksAll}">${linksAll?'Show less':`Show more (${ss.length-LN})`}</button>`:'');
+  $('series').innerHTML=shown.map(s=>{const ls=S.links[s]||[];return `<div class="ser" style="--c:${col(s)}"><h3>${esc(s)}</h3>${ls.length?`<ul>${ls.map(l=>`<li><a href="${esc(url(l.url))}" rel="noopener">${esc(l.label)} ↗</a><button class="ghost" data-dl="${esc(s)}" data-id="${l.id}" aria-label="Remove ${esc(l.label)}">✕</button></li>`).join('')}</ul>`:'<p class="none">No links saved yet.</p>'}</div>`}).join('')+(ss.length>LN?`<button class="more" id="moreLinks" aria-expanded="${linksAll}">${linksAll?'Show less':`Show more (${ss.length-LN})`}</button>`:'');
   $('seriesList').innerHTML=['NBA','UFC',...allSeries()].map(s=>`<option value="${esc(s)}">`).join('');
-  $('bk').value=JSON.stringify({events:S.events,links:S.links});
+  $('bk').value=JSON.stringify({events:S.events,links:S.links,wlink:S.wlink});
 }
 
 function fkeys(){
@@ -683,7 +694,7 @@ function renderWatched(){
   const groups={};w.forEach(e=>(groups[e.series]=groups[e.series]||[]).push(e));
   const ss=Object.keys(groups).sort((a,b)=>(+avgOf(groups[b].filter(e=>e.rating))||0)-(+avgOf(groups[a].filter(e=>e.rating))||0));
   $('wSeries').innerHTML=ss.length?ss.map(s=>{const g=groups[s],r=g.filter(e=>e.rating),a=avgOf(r);return `<button class="scard" style="--c:${col(s)}" data-ws="${esc(s)}" aria-pressed="${wSel===s}"><span class="nm">${esc(s)}</span><b>${a}</b><span class="bar"><i style="width:${r.length?a*10:0}%"></i></span><span class="m">${g.length} watched · ${r.length} rated</span></button>`}).join(''):'<p class="empty">Tick "Watched" on a race in the calendar and it will show up here.</p>';
-  $('wListT').textContent=wSel?wSel+' races watched':'All watched races';
+  $('wListT').textContent=wSel?wSel+' events watched':'All watched events';
   $('wList').innerHTML=list.length?list.map(e=>`<button class="wrow" style="--c:${ecol(e)}" data-d="${e.date}"><span class="d">${esc(fmtShort(e.date))}</span><span><span class="t">${esc(e.title)}</span><br><span class="m">${esc(e.series)}</span></span><span class="sc${e.rating?'':' no'}">${e.rating?e.rating+'/10':'Not rated'}</span></button>`).join(''):'<p class="empty">No watched races yet.</p>';
 }
 function nextUp(){
@@ -782,6 +793,7 @@ const ARTK={
 'Supercars':{sky:'day',g:'hills2',v:'stock',n:'88'}
 };
 const PHOTO={'Formula 1':'f1','NASCAR Cup':'nascar','MotoGP':'motogp','IndyCar':'indycar','WEC':'wec','Formula E':'formula-e','WRC':'wrc','IMSA':'imsa','WorldSBK':'worldsbk','Supercars':'supercars'};
+const sqpic=s=>PHOTO[s]?`<img src="img/sq/${PHOTO[s]}.jpg" alt="${esc(s)} race photo" loading="lazy">`:(ARTK[s]?art(s):'');
 const pic=s=>PHOTO[s]?`<img src="img/${PHOTO[s]}.jpg" alt="${esc(s)} race photo" loading="lazy">`:(ARTK[s]?art(s):'');
 // ---- Sports beyond racing
 const SPORTS={
@@ -1062,19 +1074,19 @@ function renderSeries(){
   if(S.sports.includes('ufc')){
     const ev=S.events.filter(e=>e.sport==='ufc');const up=ev.filter(e=>e.date>=T).sort((a,b)=>a.date.localeCompare(b.date));
     const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);const mc=e=>{const s=(e.sessions||[]).find(s=>/main card/i.test(s.n));return s&&s.t?fmtTime(s.t):'Time TBA'};
-    pre+=`<article class="sc" style="--c:${col('UFC')}">${ph('Logo coming soon')}<div class="bd"><h3>UFC</h3><p class="ds">${esc(SPORTS.ufc.desc)}</p>
-      <div class="facts"><div><b>${up.length}</b><span>Upcoming cards</span></div><div><b>${up[0]?esc(fmtShort(up[0].date)):'–'}</b><span>${up[0]?esc('Next: '+up[0].title):'Next card'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Cards you watched'}</span></div><div><b style="font-size:19px">Paramount+</b><span>${esc(priceFor('Paramount+'))}*</span></div></div>
+    pre+=`<article class="sc" style="--c:${col('UFC')}">${ph('Logo coming soon').replace('class="ph"','class="ph sq"')}<div class="bd"><h3>UFC</h3><p class="ds">${esc(SPORTS.ufc.desc)}</p>
+      <div class="facts"><div><b>${up.length}</b><span>Upcoming cards</span></div><div><b>${up[0]?esc(fmtShort(up[0].date)):'–'}</b><span>${up[0]?esc('Next: '+up[0].title):'Next card'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Cards you watched'}</span></div><div><b style="font-size:19px">Paramount+</b><span>${esc(priceFor('Paramount+'))}*</span></div></div></div><div class="bd2">
       <h4>Upcoming cards</h4><ol class="ulist">${up.map(e=>`<li><span class="d">${esc(fmtShort(e.date))}</span><span>${esc(e.title)}<span class="m">${esc(e.venue||'')}</span></span><span class="t">Main card ${esc(mc(e))}</span></li>`).join('')}</ol>
-      <div class="scl"><a href="https://www.ufc.com/events" target="_blank" rel="noopener">Official site ↗</a><span class="sp"></span><button class="ghost" data-unk="UFC">Remove from my calendar</button></div></div></article>`;
+      <div class="scl"><a href="https://www.ufc.com/events" rel="noopener">Official site ↗</a><span class="sp"></span><button class="ghost" data-unk="UFC">Remove from my calendar</button></div></div></article>`;
   }
   if(S.sports.includes('nba'))S.nbaTeams.slice().sort((a,b)=>(NBA[a][0]+NBA[a][1]).localeCompare(NBA[b][0]+NBA[b][1])).forEach(t=>{
     const v=NBA[t];const ev=S.events.filter(e=>e.sport==='nba'&&(e.home===t||e.away===t));
     const up=ev.filter(e=>e.date>=T).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);
     const nt=up.find(e=>e.watch&&e.watch!=='NBA League Pass / local TV');
-    pre+=`<article class="sc" style="--c:${v[3]}">${ph('',t)}<div class="bd"><h3>${esc(v[0]+' '+v[1])}</h3><p class="ds">NBA · ${v[2]}ern Conference</p>
-      <div class="facts"><div><b>${up.length}</b><span>Upcoming games loaded</span></div><div><b>${up[0]?esc(fmtShort(up[0].date)):'–'}</b><span>${up[0]?esc('Next: '+(up[0].home===t?'vs '+tname(up[0].away):'at '+tname(up[0].home))):'Next game'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Games you watched'}</span></div>${nt?`<div><b style="font-size:19px">${esc(nt.watch)}</b><span>Next national TV game: ${esc(fmtShort(nt.date))}</span></div>`:''}</div>
+    pre+=`<article class="sc" style="--c:${v[3]}">${ph('',t).replace('class="ph"','class="ph sq"')}<div class="bd"><h3>${esc(v[0]+' '+v[1])}</h3><p class="ds">NBA · ${v[2]}ern Conference</p>
+      <div class="facts"><div><b>${up.length}</b><span>Upcoming games loaded</span></div><div><b>${up[0]?esc(fmtShort(up[0].date)):'–'}</b><span>${up[0]?esc('Next: '+(up[0].home===t?'vs '+tname(up[0].away):'at '+tname(up[0].home))):'Next game'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Games you watched'}</span></div>${nt?`<div><b style="font-size:19px">${esc(nt.watch)}</b><span>Next national TV game: ${esc(fmtShort(nt.date))}</span></div>`:''}</div></div><div class="bd2">
       <h4>Next games</h4><ol class="ulist">${up.slice(0,5).map(e=>`<li><span class="d">${esc(fmtShort(e.date))}</span><span>${esc(e.home===t?'vs '+tname(e.away):'at '+tname(e.home))}<span class="m">${esc(e.watch)}</span></span><span class="t">${esc(fmtTime(e.time))}</span></li>`).join('')||'<li><span></span><span class="m">No games loaded yet.</span><span></span></li>'}</ol>
-      <div class="scl"><a href="https://www.nba.com/schedule" target="_blank" rel="noopener">NBA schedule ↗</a><button class="ghost" data-pick="1">Change NBA teams</button><span class="sp"></span><button class="ghost" data-unk="NBA:${t}">Remove from my calendar</button></div></div></article>`;
+      <div class="scl"><a href="https://www.nba.com/schedule" rel="noopener">NBA schedule ↗</a><button class="ghost" data-pick="1">Change NBA teams</button><span class="sp"></span><button class="ghost" data-unk="NBA:${t}">Remove from my calendar</button></div></div></article>`;
   });
   const rc=racingOn?ss:[];
   $('serList').innerHTML=(pre||rc.length)?pre+rc.map(s=>{
@@ -1084,19 +1096,19 @@ function renderSeries(){
     const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);
     const st=STAND[s];const watch=(nx&&nx.watch)||'';
     const ls=S.links[s]||[];
-    return `<article class="sc" style="--c:${col(s)}"><span class="art">${pic(s)}</span><div class="bd">
+    return `<article class="sc" style="--c:${col(s)}"><span class="sq">${sqpic(s)}</span><div class="bd">
       <h3>${esc(s)}</h3>${DESC[s]?`<p class="ds">${esc(DESC[s])}</p>`:''}
-      <div class="facts"><div><b>${n27}</b><span>Races in 2027</span></div><div><b>${nx?esc(fmtShort(nx.date)):'–'}</b><span>${nx?esc('Next: '+nx.title):'Next race'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Races you watched'}</span></div>${watch?`<div><b style="font-size:19px">${esc(watch)}</b><span>${esc(priceFor(watch)||'Where to watch')}${priceFor(watch)?'*':''}</span></div>`:''}</div>
+      <div class="facts"><div><b>${n27}</b><span>Races in 2027</span></div><div><b>${nx?esc(fmtShort(nx.date)):'–'}</b><span>${nx?esc('Next: '+nx.title):'Next race'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Races you watched'}</span></div>${watch?`<div><b style="font-size:19px">${esc(watch)}</b><span>${esc(priceFor(watch)||'Where to watch')}${priceFor(watch)?'*':''}</span></div>`:''}</div></div><div class="bd2">
       ${st?`<div class="champ"><span class="tr" aria-hidden="true">🏆</span><div><b>${esc(st.champ)}</b><span>${esc(st.season)} champion</span></div></div>
       <div class="stg"><div><h4>${esc(st.season+' final · '+st.dl)}</h4><ol>${st.d.map(li).join('')}</ol></div>${st.t?`<div><h4>${esc(st.season+' final · '+st.tl)}</h4><ol>${st.t.map(li).join('')}</ol></div>`:''}</div>`:''}
-      <div class="scl">${ls.map(l=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}<span class="sp"></span><button class="ghost" data-unk="${esc(s)}">Remove from my calendar</button></div>
+      <div class="scl">${ls.map(l=>`<a href="${esc(url(l.url))}" rel="noopener">${esc(l.label)} ↗</a>`).join('')}<span class="sp"></span><button class="ghost" data-unk="${esc(s)}">Remove from my calendar</button></div>
     </div></article>`}).join('')+`<p class="srcn">${rc.length?"Racing standings are each series' final results from last season, checked in December 2026; 2027 standings replace them once the season starts. ":''}${S.sports.includes('nba')?'The NBA schedule is loaded through December 31 for now. ':''}*Prices may change.</p>`
     :`<p class="empty">You're not following anything yet. Pick some on the Discover tab.</p>`;
 }
 function openPm(){
   $('pmName').value=uname();$('pmAv').textContent=(uname()[0]||'?').toUpperCase();
   const w=S.events.filter(e=>e.watched),r=w.filter(e=>e.rating);
-  $('pmStats').innerHTML=`<div><b>${fol().length}</b><span>Series followed</span></div><div><b>${w.length}</b><span>Races watched</span></div><div><b>${avgOf(r)}</b><span>Average rating</span></div>`;
+  $('pmStats').innerHTML=`<div><b>${fol().length}</b><span>Series followed</span></div><div><b>${w.length}</b><span>Events watched</span></div><div><b>${avgOf(r)}</b><span>Average rating</span></div>`;
   $('pm').hidden=false;$('pmName').focus();
 }
 $('pmForm').addEventListener('submit',x=>{x.preventDefault();const n=$('pmName').value.trim();if(!n)return;S.user={...(S.user||{}),name:n};save();$('pm').hidden=true;render();toast('Profile saved');$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000)});
@@ -1109,12 +1121,25 @@ function render(){personalize();renderDisc();renderSeries();$('meName').textCont
 let editing=null;
 function openForm(e,date){
   editing=e||null;
-  $('mTitle').textContent=e?'Edit race':'Add race';
+  $('mTitle').textContent=e?'Edit event':'Add event';
   $('fSeries').value=e?e.series:'';$('fTitle').value=e?e.title:'';
   $('fDate').value=e?e.date:(date||sel);$('fTime').value=e?raceT(e)||'':'';
-  $('fWatch').value=e?e.watch||'':'';$('fUrl').value=e?e.watchUrl||'':'';$('fFrom').value=e?e.from||'':'';$('fFromL').hidden=!!(e&&e.sessions);
-  $('modal').hidden=false;$('fSeries').focus();
+  const mw=e&&!e.watchUrl?myW(e.series):null;
+  $('fWatch').value=mw?mw.label:(e?e.watch||'':'');$('fUrl').value=mw?mw.url:(e?e.watchUrl||'':'');$('fAll').checked=!!mw;$('fAllT').textContent=`Use this link for every ${e&&e.sport==='nba'?'NBA':(e?e.series:'')||'event in this series'}${e?' event':''}`;$('fFrom').value=e?e.from||'':'';$('fFromL').hidden=!!(e&&e.sessions);
+  renderFL();$('modal').hidden=false;$('fSeries').focus();
 }
+function renderFL(){
+  const e=editing,box=$('fLinks');if(!e){box.innerHTML='';return}
+  const ls=S.links[e.series]||[],mw=myW(e.series),sn=e.sport==='nba'?'NBA':e.series;
+  box.innerHTML=ls.length?`<h3>Your saved ${esc(sn)} links</h3><ul>${ls.map(l=>`<li><span>${esc(l.label)}${l===mw?' · Watch on link':''}<small>${esc(l.url)}</small></span><button type="button" class="ghost" data-fl="${l.id}" aria-label="Delete ${esc(l.label)}">Delete</button></li>`).join('')}</ul>`:'';
+}
+$('fLinks').addEventListener('click',x=>{
+  const b=x.target.closest('[data-fl]');if(!b||!editing)return;const s=editing.series,mw=myW(s);
+  const l=(S.links[s]||[]).find(l=>l.id===b.dataset.fl);if(!l)return;
+  S.links[s]=S.links[s].filter(k=>k!==l);if(!S.links[s].length)delete S.links[s];
+  if(l===mw){delete S.wlink[s];if(!editing.watchUrl){$('fUrl').value='';$('fWatch').value=editing.watch||'';$('fAll').checked=false}}
+  save();render();renderFL();toast(`Link deleted from all ${editing.sport==='nba'?'NBA':s} events`);
+});
 const closeForm=()=>{$('modal').hidden=true};
 
 let lastDel=null,tTimer=null;
@@ -1125,7 +1150,12 @@ $('evForm').addEventListener('submit',x=>{
   const d={series:$('fSeries').value.trim(),title:$('fTitle').value.trim(),date:$('fDate').value,time:$('fTime').value,watch:$('fWatch').value.trim(),watchUrl:$('fUrl').value.trim(),from:$('fFrom').value};
   if(editing&&editing.sessions&&d.date!==editing.date){const n=Math.round((parse(d.date)-parse(editing.date))/864e5);editing.sessions.forEach(s=>{s.d=addD(s.d,n)})}
   if(editing&&editing.sessions&&d.time){const r=editing.sessions.filter(s=>/race|start|prix|tip-off|main card/i.test(s.n));if(r.length)r[r.length-1].t=d.time}
-  if(d.series&&!S.followed.includes(d.series))S.followed.push(d.series);
+  if($('fAll').checked&&d.series){const s=editing?editing.series:d.series,mw=myW(s);
+    if(d.watchUrl){if(mw){mw.url=d.watchUrl;mw.label=d.watch||mw.label}else{const l={id:uid(),label:d.watch||'My watch link',url:d.watchUrl};(S.links[s]=S.links[s]||[]).push(l);S.wlink[s]=l.id}}
+    else if(mw){S.links[s]=(S.links[s]||[]).filter(l=>l!==mw);if(!S.links[s].length)delete S.links[s];delete S.wlink[s]}
+    d.watchUrl='';if(editing)d.watch=editing.watch;}
+  else if(editing&&!editing.watchUrl&&myW(editing.series)&&d.watchUrl===myW(editing.series).url){d.watchUrl='';d.watch=editing.watch}
+  if(d.series&&d.series!=='NBA'&&d.series!=='UFC'&&!S.followed.includes(d.series))S.followed.push(d.series);
   if(editing)Object.assign(editing,d);else S.events.push({id:uid(),...d,watched:false,rating:null});
   sel=d.date;view=parse(d.date);view.setDate(1);
   save();closeForm();render();
@@ -1139,6 +1169,13 @@ $('prev').addEventListener('click',()=>{view.setMonth(view.getMonth()-1);renderC
 $('next').addEventListener('click',()=>{view.setMonth(view.getMonth()+1);renderCal()});
 $('todayBtn').addEventListener('click',()=>{sel=T;view=parse(T);view.setDate(1);render()});
 
+document.addEventListener('submit',x=>{
+  const f=x.target;if(!f.dataset||f.dataset.al===undefined)return;x.preventDefault();
+  const s=f.dataset.al,u=f.u.value.trim();if(!u)return;
+  const l={id:uid(),label:f.l.value.trim()||'My link',url:u};
+  (S.links[s]=S.links[s]||[]).push(l);if(f.w.checked)S.wlink[s]=l.id;
+  save();render();toast(f.w.checked?`Watch link saved for all ${s} events`:`Link saved for all ${s} events`);
+});
 $('linkForm').addEventListener('submit',x=>{
   x.preventDefault();
   const s=$('lSeries').value.trim();
@@ -1151,7 +1188,7 @@ $('linkForm').addEventListener('submit',x=>{
 document.addEventListener('click',x=>{
   const b=x.target.closest('button');if(!b)return;
   const find=id=>S.events.find(e=>e.id===id);
-  if(b.dataset.rs){const t=S.trash.find(e=>e.id===b.dataset.rs);if(t){S.trash=S.trash.filter(e=>e!==t);S.events.push(t);save();render();toast('Race restored');$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000)}return}
+  if(b.dataset.rs){const t=S.trash.find(e=>e.id===b.dataset.rs);if(t){S.trash=S.trash.filter(e=>e!==t);S.events.push(t);save();render();toast('Event restored');$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000)}return}
   if(b.id==='moreLinks'){linksAll=!linksAll;renderLower();return}
   if(b.dataset.obs!==undefined){const s=b.dataset.obs;obSel.has(s)?obSel.delete(s):obSel.add(s);renderObGrid();return}
   if(b.classList.contains('obNext')){obNext();return}
@@ -1183,9 +1220,9 @@ document.addEventListener('click',x=>{
   if(b.dataset.fa){S.hidden=b.dataset.fa==='all'?[]:fkeys().map(k=>k[0]);save();render();return}
   if(b.dataset.d){if(tab!=='cal'){setTab('cal');scrollTo(0,0)}sel=b.dataset.d;const d=parse(sel);if(d.getMonth()!==view.getMonth()||d.getFullYear()!==view.getFullYear()){view=d;view.setDate(1)}render();if((b.classList.contains('row')&&innerWidth<900)||b.id==='cd')$('day').scrollIntoView({behavior:'smooth'});}
   else if(b.dataset.e)openForm(find(b.dataset.e));
-  else if(b.dataset.x){const i=S.events.findIndex(e=>e.id===b.dataset.x);lastDel={e:S.events[i],i};S.trash=[S.events[i],...S.trash].slice(0,100);S.events.splice(i,1);save();render();toast('Race deleted')}
+  else if(b.dataset.x){const i=S.events.findIndex(e=>e.id===b.dataset.x);lastDel={e:S.events[i],i};S.trash=[S.events[i],...S.trash].slice(0,100);S.events.splice(i,1);save();render();toast('Event deleted')}
   else if(b.dataset.r){const e=find(b.dataset.r);const v=+b.dataset.v;e.rating=e.rating===v?null:v;save();render()}
-  else if(b.dataset.dl){const s=b.dataset.dl;S.links[s]=(S.links[s]||[]).filter(l=>l.id!==b.dataset.id);if(!S.links[s].length)delete S.links[s];save();render()}
+  else if(b.dataset.dl){const s=b.dataset.dl;S.links[s]=(S.links[s]||[]).filter(l=>l.id!==b.dataset.id);if(S.wlink[s]===b.dataset.id)delete S.wlink[s];if(!S.links[s].length)delete S.links[s];save();render()}
 });
 document.addEventListener('change',x=>{
   const st=x.target.dataset&&x.target.dataset.st;
@@ -1196,7 +1233,7 @@ document.addEventListener('change',x=>{
 $('undo').addEventListener('click',()=>{if(lastDel){S.trash=S.trash.filter(t=>t.id!==lastDel.e.id);S.events.splice(lastDel.i,0,lastDel.e);lastDel=null;save();render()}$('toast').hidden=true});
 
 $('copyBk').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bk').value);$('bkMsg').textContent='Copied.'}catch(e){$('bk').select();$('bkMsg').textContent='Select all and copy the text above.'}});
-$('loadBk').addEventListener('click',()=>{try{const d=JSON.parse($('bk').value);if(!Array.isArray(d.events))throw 0;S={events:d.events,links:d.links||{},hidden:[],s27:true};save();render();$('bkMsg').textContent='Restored.'}catch(e){$('bkMsg').textContent='That backup could not be read.'}});
+$('loadBk').addEventListener('click',()=>{try{const d=JSON.parse($('bk').value);if(!Array.isArray(d.events))throw 0;S={events:d.events,links:d.links||{},wlink:d.wlink||{},hidden:[],s27:true};save();render();$('bkMsg').textContent='Restored.'}catch(e){$('bkMsg').textContent='That backup could not be read.'}});
 
 render();
 if(location.hash==='#watched')setTab('watched');
