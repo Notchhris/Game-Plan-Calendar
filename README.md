@@ -6,11 +6,14 @@ It started as a tool for one race fan. If other people find it useful, even bett
 
 ## What it does
 
-- **Welcome setup:** the first time you open it, it asks your name and which series you follow, then shows a calendar with only those series. Your name personalizes the greeting, the countdown and your ratings. Change it any time with **My series**.
+- **Welcome setup:** the first time you open it, it asks your name and which series you follow (each shown with a photo and a short description), then shows a calendar with only those series. Your name personalizes the greeting, the countdown and your ratings.
+- **Profile:** the person icon in the top right lets you change your name, see your quick stats, or redo the welcome setup.
+- **My series:** a page for each series you follow, with 2027 facts (number of races, next race, where to watch), last season's champion and final driver and team standings, and your saved links.
+- **Discover:** series you don't follow yet, ready to add with one click. Only followed series show in the filters and on the calendar, so adding more series later keeps the main page clean.
 - **2027 season, ten series:** Formula 1, NASCAR Cup, MotoGP, IndyCar, WEC, Formula E, WRC, IMSA, WorldSBK and Supercars, taken from each series' official calendar (185 races).
 - **Month calendar:** race weekends show as colored bars across every day they run. The race day is solid and practice days are lighter.
 - **Day view:** click a day to see every event that's on and each session (practice, qualifying, sprint, race) with its start time. When official times aren't out yet, they show "TBA", and you can type one in yourself.
-- **Filters:** show or hide any series with one click.
+- **Filters:** show or hide any of your followed series with one click.
 - **Where to watch:** the US broadcaster or streaming service for each race, with a rough monthly subscription price.
 - **Watched & rated tab:** tick a race as watched and rate it from 1 to 10. You'll see your overall average, an average for each series, and your best and lowest rated races.
 - **Countdown:** a live countdown to the next session.
@@ -44,16 +47,22 @@ To add times by hand, add an entry to `OFFICIAL`:
 
 The key is `race day|race title`, and each session is `[name, date, start time in ET]`.
 
+## Standings
+
+Last season's final standings live in the `STAND` list in `index.html`. Once the 2027 seasons start, the Wednesday update also refreshes them with the current standings.
+
 ## Good to know
 
 - Session lists follow each series' usual weekend format until official schedules come out, so the exact order may change.
 - Subscription prices are US monthly prices checked in December 2026. Streaming prices change often, so check the service before you sign up.
 - Some 2027 calendars (MotoGP, WorldSBK) are still marked provisional by their series.
+- The series photos are press photos with team and sponsor branding, and are used here for a personal project. Replace them with your own or freely licensed images before using the app commercially.
 
 ## Project layout
 
 ```
 index.html   the whole app: page, styles, season data and code
+img/         one photo per series, used on the welcome, My series and Discover cards
 README.md    this file
 ```
 
@@ -63,7 +72,7 @@ README.md    this file
 2. Open `index.html` in a browser to test it, since there's nothing to build.
 3. Open a pull request with a short note on what changed.
 
-The season data (`SEASON`, `FMT`, `OFFICIAL`, `PRICES`) sits together near the top of the script, so schedule updates and feature work rarely get in each other's way.
+The season data (`SEASON`, `FMT`, `OFFICIAL`, `PRICES`, `STAND`) sits together near the top of the script, so schedule updates and feature work rarely get in each other's way.
 
 ## Ideas for later
 

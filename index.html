@@ -31,6 +31,12 @@ header h1 span{color:#000}
 header p{margin:2px 0 0;color:#fff}
 header .primary{background:#fff;color:var(--red);border-color:#fff}
 header .hbtn{background:transparent;color:#fff;border-color:rgb(255 255 255/.6)}
+header .hbtn[aria-current=true]{background:#000;border-color:#000}
+.hr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.hb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.me{display:inline-flex;align-items:center;gap:8px;min-height:44px;border-radius:99px;background:rgb(0 0 0/.25);border:2px solid rgb(255 255 255/.7);color:#fff;padding:0 14px 0 10px;font-weight:600}
+.me:hover{background:rgb(0 0 0/.4)}
+#meName:empty{display:none}
 header .sp{flex:1}
 .flag{height:14px;background:repeating-conic-gradient(#141414 0 25%,#fff 0 50%) 0 0/14px 14px;}
 </style>
@@ -38,8 +44,10 @@ header .sp{flex:1}
   <div class="wrap">
     <div><h1>Race <span>calendar</span></h1><p id="greet">What's on, where to watch it, and how good it was.</p></div>
     <span class="sp"></span>
-    <button class="hbtn" id="profileBtn">My series</button>
-    <button class="primary" id="addBtn">+ Add race</button>
+    <div class="hr">
+      <button class="me" id="meBtn" aria-label="Profile"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.5" r="4.2" fill="currentColor"/><path d="M3.8 21c.6-4.4 4-7 8.2-7s7.6 2.6 8.2 7z" fill="currentColor"/></svg><span id="meName"></span></button>
+      <div class="hb"><button class="hbtn" id="seriesBtn">My series</button><button class="primary" id="addBtn">+ Add race</button></div>
+    </div>
   </div>
   <div class="flag"></div>
 </header>
@@ -48,8 +56,13 @@ header .sp{flex:1}
 .tabs{display:flex;gap:6px;margin-top:18px}
 .tab{border-radius:99px;padding:0 18px}
 .tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.disc{border-color:var(--red);color:#fff;background:var(--red)}
+.tab.disc[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.badge{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:#fff;color:var(--red);font-size:13px;font-weight:700;margin-left:4px}
+.badge:empty{display:none}
+.tabs{flex-wrap:wrap}
 </style>
-<nav class="wrap tabs" role="tablist" aria-label="Views"><button class="tab" role="tab" data-tab="cal" aria-selected="true">Calendar</button><button class="tab" role="tab" data-tab="watched" aria-selected="false">Watched &amp; rated</button></nav>
+<nav class="wrap tabs" role="tablist" aria-label="Views"><button class="tab" role="tab" data-tab="cal" aria-selected="true">Calendar</button><button class="tab" role="tab" data-tab="watched" aria-selected="false">Watched &amp; rated</button><button class="tab disc" role="tab" data-tab="discover" aria-selected="false">Discover <span class="badge" id="discN"></span></button></nav>
 <div id="vCal">
 <style>
 .note{margin:8px 0 0;font-size:14px;color:var(--mute)}
@@ -212,6 +225,88 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 .wrow .sc{font:italic 800 26px/1 "Barlow Condensed",sans-serif;color:var(--c)}
 .wrow .sc.no{font:500 14px Barlow,sans-serif;color:var(--mute)}
 </style>
+<style>
+#vDisc{margin-top:20px}
+#vDisc h2{font-size:clamp(32px,5vw,46px)}
+#vDisc .sub{color:var(--mute);margin:6px 0 18px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:14px}
+.dcard{display:flex;flex-direction:column;text-align:center;border:2px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.dcard svg{display:block;width:100%;height:auto}
+.dcard .nm{font:italic 800 26px/1.1 "Barlow Condensed",sans-serif;margin:12px 12px 4px}
+.dcard .ds{font-size:14px;line-height:1.45;color:var(--mute);margin:0 16px 10px}
+.dcard .nx{font-size:14px;margin:0 16px 14px;color:var(--ink)}
+.dcard .nx b{color:var(--redink)}
+.dcard button{margin:auto 16px 16px;background:var(--c);border-color:var(--c);color:#fff}
+.follow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.follow span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding-left:12px;font-weight:600}
+.follow button{min-height:40px;border:0;background:transparent;color:var(--mute);padding:0 12px}
+#vDisc h3{font-size:24px;margin-top:30px}
+</style>
+<style>
+#vSer{margin-top:20px}
+#vSer>h2{font-size:clamp(32px,5vw,46px)}
+#vSer>.sub{color:var(--mute);margin:6px 0 18px}
+.sc{display:grid;gap:0;border:2px solid var(--c);border-radius:16px;background:var(--card);overflow:hidden;margin-bottom:18px}
+@media(min-width:860px){.sc{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr)}}
+.sc .art img,.sc .art svg{height:100%;min-height:220px;aspect-ratio:auto}
+.sc .bd{padding:18px 20px 20px}
+.sc h3{font-size:34px;display:flex;align-items:center;gap:10px}
+.sc .ds{color:var(--mute);margin:6px 0 14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px}
+.facts div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.facts b{display:block;font:italic 800 24px/1.1 "Barlow Condensed",sans-serif}
+.facts span{font-size:13px;color:var(--mute)}
+.champ{display:flex;align-items:center;gap:12px;border-left:5px solid var(--c);background:var(--soft);border-radius:0 10px 10px 0;padding:10px 14px;margin-bottom:14px}
+.champ .tr{font-size:26px}
+.champ b{font-size:17px}
+.champ span{display:block;font-size:13px;color:var(--mute)}
+.stg{display:grid;gap:16px}
+@media(min-width:620px){.stg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.stg h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:600}
+.stg ol{list-style:none;margin:0;padding:0}
+.stg li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.stg li .p{font:italic 800 20px/1 "Barlow Condensed",sans-serif;color:var(--c)}
+.stg li .n{font-weight:600}
+.stg li .tm{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.stg li .pt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.scl{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;align-items:center}
+.scl .sp{flex:1}
+.scl button{min-height:38px}
+.srcn{font-size:13px;color:var(--mute);margin-top:4px}
+#pm{position:fixed;inset:0;background:rgb(0 0 0/.6);display:grid;place-items:center;padding:16px;z-index:12}
+#pm[hidden]{display:none}
+#pm form{background:var(--card);border-radius:16px;padding:22px;width:min(440px,100%);display:grid;gap:12px}
+#pm h2{font-size:32px;display:flex;align-items:center;gap:10px}
+#pm .av{width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:italic 800 26px/1 "Barlow Condensed",sans-serif}
+#pm label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+.pst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pst div{background:var(--soft);border-radius:10px;padding:10px}
+.pst b{display:block;font:italic 800 26px/1 "Barlow Condensed",sans-serif}
+.pst span{font-size:13px;color:var(--mute)}
+#pm .b{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#pm .b .sp{flex:1}
+</style>
+<section id="vSer" class="wrap" hidden>
+  <h2 id="serT">My series</h2>
+  <p class="sub">The series on your calendar, with 2027 facts and last season's final standings.</p>
+  <div id="serList"></div>
+</section>
+<div id="pm" hidden>
+  <form id="pmForm">
+    <h2><span class="av" id="pmAv">?</span>Your profile</h2>
+    <label>Name<input id="pmName" maxlength="30" required autocomplete="given-name"></label>
+    <div class="pst" id="pmStats"></div>
+    <div class="b"><button type="button" id="pmRedo">Redo welcome setup</button><span class="sp"></span><button type="button" id="pmX">Cancel</button><button class="primary" type="submit">Save</button></div>
+  </form>
+</div>
+<section id="vDisc" class="wrap" hidden>
+  <h2 id="dT">Discover more racing</h2>
+  <p class="sub">Series you're not following yet. Add one and it joins your calendar and filters.</p>
+  <div class="dgrid" id="dGrid"></div>
+  <h3>On your calendar</h3>
+  <p class="ratel" style="margin:4px 0 0">Remove a series to move it back to Discover. Your ratings for it are kept.</p>
+  <div class="follow" id="dFollow"></div>
+</section>
 <section id="vWatched" class="wrap" hidden>
   <div class="big" id="wBig"></div>
   <h2>By series</h2>
@@ -270,7 +365,8 @@ footer .b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .obh h1{font-size:clamp(30px,5vw,44px)}
 .obh h1 span{color:#000}
 .obb{flex:1;display:grid;place-items:start center;padding:32px 16px 48px}
-.obc{width:min(680px,100%)}
+.obc{width:min(1040px,100%)}
+#ob1{max-width:600px;margin:0 auto}
 .obs{font-size:14px;font-weight:600;color:var(--redink);margin:0 0 6px}
 .obc h2{font-size:clamp(32px,5vw,46px);margin-bottom:8px}
 .obc>section>p{color:var(--mute);margin:0 0 18px}
@@ -279,11 +375,16 @@ footer .b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .obbar .sp{flex:1}
 .obbar .primary{min-width:140px}
 button:disabled{opacity:.45;cursor:not-allowed}
-.obg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.obsc{display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left;min-height:60px;border-left:6px solid var(--c);font-size:17px}
-.obsc .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:15px;color:transparent;flex:none}
-.obsc[aria-pressed=true]{background:var(--soft);border-color:var(--c)}
-.obsc[aria-pressed=true] .ck{background:var(--c);border-color:var(--c);color:#fff}
+.obg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px}
+.obsc{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:center;padding:0;overflow:hidden;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:400;min-height:auto}
+.obsc .art svg,.art img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;transition:filter .2s}
+.art{display:block;background:var(--soft)}
+.obsc[aria-pressed=false] .art>*{filter:grayscale(.75) brightness(.7)}
+.obsc .nm{font:italic 800 25px/1.1 "Barlow Condensed",sans-serif;margin:12px 12px 4px}
+.obsc .ds{font-size:14px;line-height:1.45;color:var(--mute);margin:0 16px 16px}
+.obsc .ck{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:rgb(0 0 0/.45);display:grid;place-items:center;font-size:16px;color:transparent}
+.obsc[aria-pressed=true]{border-color:var(--c);background:var(--soft)}
+.obsc[aria-pressed=true] .ck{background:var(--c);border-color:#fff;color:#fff}
 </style>
 <div id="ob" hidden role="dialog" aria-modal="true" aria-labelledby="obT">
   <div class="obh"><div class="wrap"><h1>Race <span>calendar</span></h1></div><div class="flag"></div></div>
@@ -393,6 +494,10 @@ if(!S||!Array.isArray(S.events))S={events:[],links:{}};
 if(!S.links)S.links={};
 if(!Array.isArray(S.hidden))S.hidden=[];
 if(!Array.isArray(S.trash))S.trash=[];
+if(!Array.isArray(S.followed)){
+  const all=[...new Set([...S.events.map(e=>e.series),...Object.keys(S.links)])];
+  S.followed=S.onboarded?all.filter(s=>!S.hidden.includes(s)):all;S.hidden=[];
+}
 if(!S.s27){
   if(S.sample){S.events=[];S.links={};S.sample=false}
   for(const[s,d]of Object.entries(SEASON)){
@@ -427,7 +532,8 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 let sel=T;let view=parse(T);view.setDate(1);
 const COLORS=['#d7141a','#1f5fd6','#d08a00','#7b3fe4','#e0560b','#0a8f8f','#c2185b','#2f6f3a'];
 const col=s=>{if(SC[s])return SC[s];let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
-const vis=e=>!S.hidden.includes(e.series);
+const fol=()=>allSeries().filter(s=>S.followed.includes(s));
+const vis=e=>S.followed.includes(e.series)&&!S.hidden.includes(e.series);
 const onDay=(e,d)=>{const[a,b]=span(e);return a<=d&&d<=b};
 const firstT=(e,d)=>{const ts=(e.sessions||[]).filter(s=>s.d===d&&s.t).map(s=>s.t).sort();return ts[0]||(e.date===d&&e.time)||'99'};
 const byDate=d=>S.events.filter(e=>onDay(e,d)&&vis(e)).sort((a,b)=>firstT(a,d).localeCompare(firstT(b,d))||(a.date===d?-1:0)-(b.date===d?-1:0));
@@ -480,22 +586,22 @@ function renderLower(){
   const avg=r.length?(r.reduce((s,e)=>s+e.rating,0)/r.length).toFixed(1):'–';
   const best=r.slice().sort((a,b)=>b.rating-a.rating)[0];
   $('stats').innerHTML=`<div><b>${w.length}</b><span>Races watched</span></div><div><b>${avg}</b><span>Average rating</span></div><div><b>${best?best.rating:'–'}</b><span>${best?esc('Best: '+best.series+' '+best.title):'Best race'}</span></div>`;
-  const ss=allSeries();
+  const ss=fol();
   const LN=6,shown=linksAll?ss:ss.slice(0,LN);
   $('series').innerHTML=shown.map(s=>{const ls=S.links[s]||[];return `<div class="ser" style="--c:${col(s)}"><h3>${esc(s)}</h3>${ls.length?`<ul>${ls.map(l=>`<li><a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a><button class="ghost" data-dl="${esc(s)}" data-id="${l.id}" aria-label="Remove ${esc(l.label)}">✕</button></li>`).join('')}</ul>`:'<p class="none">No links saved yet.</p>'}</div>`}).join('')+(ss.length>LN?`<button class="more" id="moreLinks" aria-expanded="${linksAll}">${linksAll?'Show less':`Show more (${ss.length-LN})`}</button>`:'');
-  $('seriesList').innerHTML=ss.map(s=>`<option value="${esc(s)}">`).join('');
+  $('seriesList').innerHTML=allSeries().map(s=>`<option value="${esc(s)}">`).join('');
   $('bk').value=JSON.stringify({events:S.events,links:S.links});
 }
 
 function renderFilters(){
-  const ss=allSeries();
+  const ss=fol();
   $('filters').innerHTML=`<span class="fl">Show</span>${ss.map(s=>`<button class="fchip${S.hidden.includes(s)?' off':''}" style="--c:${col(s)}" data-f="${esc(s)}" aria-pressed="${!S.hidden.includes(s)}">${esc(s)}</button>`).join('')}<button class="fall" data-fa="all">All</button><button class="fall" data-fa="none">None</button>`;
 }
 let tab='cal',wSel=null,linksAll=false;
 function setTab(t){
-  tab=t;$('vCal').hidden=t!=='cal';$('vWatched').hidden=t!=='watched';
+  tab=t;$('vCal').hidden=t!=='cal';$('vWatched').hidden=t!=='watched';$('vDisc').hidden=t!=='discover';$('vSer').hidden=t!=='series';$('seriesBtn').setAttribute('aria-current',t==='series');
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  const hsh=t==='cal'?'#calendar':'#watched';if(location.hash!==hsh)try{history.replaceState(null,'',hsh)}catch(e){}
+  const hsh='#'+(t==='cal'?'calendar':t);if(location.hash!==hsh)try{history.replaceState(null,'',hsh)}catch(e){}
 }
 const avgOf=a=>a.length?(a.reduce((s,e)=>s+e.rating,0)/a.length).toFixed(1):'–';
 function renderWatched(){
@@ -539,7 +645,7 @@ let obSel=new Set();
 const uname=()=>(S.user&&S.user.name)||'';
 function openOb(){
   $('obName').value=uname();
-  obSel=new Set(allSeries().filter(s=>!S.hidden.includes(s)));
+  obSel=new Set(fol());
   $('obX').hidden=!S.onboarded;
   obStep(1);$('ob').hidden=false;document.body.style.overflow='hidden';
   $('ob1n').disabled=!$('obName').value.trim();$('obName').focus();
@@ -548,16 +654,96 @@ function obStep(n){
   $('ob1').hidden=n!==1;$('ob2').hidden=n!==2;
   if(n===2){$('ob2T').textContent=`Which series do you follow, ${$('obName').value.trim()}?`;renderObGrid()}
 }
+// Original illustrations for the welcome screen (no logos): scene + vehicle per series.
+const DESC={
+'Formula 1':'The top tier of single-seater racing. Grand Prix weekends on road courses and street circuits around the world.',
+'NASCAR Cup':"America's top stock car series. Mostly ovals, pack racing at Daytona and Talladega, and the Chase to decide the title.",
+'MotoGP':'The world championship of motorcycle racing. Prototype bikes, a sprint on Saturday and the main race on Sunday.',
+'IndyCar':'American open-wheel racing on ovals, road courses and street circuits, headlined by the Indianapolis 500.',
+'WEC':'Endurance racing for Hypercars and GT cars, from 6 hours to the 24 Hours of Le Mans.',
+'Formula E':'All-electric single-seaters, mostly on city street circuits, often with two races in one weekend.',
+'WRC':'Rally drivers race the clock stage by stage on gravel, snow and asphalt, from Monte-Carlo to Kenya.',
+'IMSA':"North America's sports car championship. Prototypes and GT cars share the track, from the Rolex 24 to Petit Le Mans.",
+'WorldSBK':'Racing versions of road-going superbikes, with two full races and a short Superpole race every weekend.',
+'Supercars':"Australia's touring car championship, with V8 sedans racing door to door, headlined by the Bathurst 1000."
+};
+const ARTK={
+'Formula 1':{sky:'day',g:'kerb',v:'ow',halo:1},
+'NASCAR Cup':{sky:'day',g:'oval',v:'stock',n:'24'},
+'MotoGP':{sky:'day',g:'hills',v:'bike',n:'93'},
+'IndyCar':{sky:'day',g:'oval',v:'ow',screen:1},
+'WEC':{sky:'night',g:'track',v:'proto',beam:1},
+'Formula E':{sky:'night',g:'city',v:'ow',halo:1,bolt:1},
+'WRC':{sky:'day',g:'forest',v:'rally',n:'1'},
+'IMSA':{sky:'dusk',g:'track',v:'proto'},
+'WorldSBK':{sky:'day',g:'hills',v:'bike',n:'1'},
+'Supercars':{sky:'day',g:'hills2',v:'stock',n:'88'}
+};
+const PHOTO={'Formula 1':'f1','NASCAR Cup':'nascar','MotoGP':'motogp','IndyCar':'indycar','WEC':'wec','Formula E':'formula-e','WRC':'wrc','IMSA':'imsa','WorldSBK':'worldsbk','Supercars':'supercars'};
+const pic=s=>PHOTO[s]?`<img src="img/${PHOTO[s]}.jpg" alt="${esc(s)} race photo" loading="lazy">`:(ARTK[s]?art(s):'');
+// Final standings of the most recent season, checked December 2026. [name, team, points]
+const STAND={
+'Formula 1':{season:'2026',champ:'Kimi Antonelli · Mercedes',d:[['Kimi Antonelli','Mercedes','442'],['Max Verstappen','Red Bull','341'],['George Russell','Mercedes','294']],dl:'Drivers',t:[['Mercedes','','736'],['Ferrari','',''],['Red Bull','','']],tl:'Constructors'},
+'NASCAR Cup':{season:'2026',champ:'Kyle Larson · Hendrick Motorsports',d:[['Kyle Larson','Hendrick Motorsports','2,501'],['Christopher Bell','','2,452'],['Denny Hamlin','','2,445']],dl:'Drivers (Chase)'},
+'MotoGP':{season:'2026',champ:'Marc Marquez · Ducati Lenovo',d:[['Marc Marquez','Ducati Lenovo','459'],['Marco Bezzecchi','Aprilia Racing','419'],['Jorge Martin','Aprilia Racing','416']],dl:'Riders',t:[['Aprilia','','']],tl:'Constructors champion'},
+'IndyCar':{season:'2026',champ:'Alex Palou · Chip Ganassi Racing',d:[['Alex Palou','Chip Ganassi Racing','631'],['Kyle Kirkwood','Andretti Global','545'],['Christian Lundgaard','Arrow McLaren','535']],dl:'Drivers'},
+'WEC':{season:'2026',champ:'Buemi, Hartley, Hirakawa · Toyota #8',d:[['Buemi / Hartley / Hirakawa','Toyota #8',''],['Conway / Kobayashi / de Vries','Toyota #7','']],dl:'Hypercar drivers',t:[['Toyota','','']],tl:'Hypercar manufacturers champion'},
+'Formula E':{season:'2025–26',champ:'Pascal Wehrlein · Porsche',d:[['Pascal Wehrlein','Porsche',''],['Jake Dennis','Andretti',''],['Mitch Evans','Jaguar','']],dl:'Drivers',t:[['Jaguar TCS Racing','',''],['Porsche','','−17'],['Mahindra','','']],tl:'Teams'},
+'WRC':{season:'2026',champ:'Elfyn Evans · Toyota',d:[['Elfyn Evans','Toyota','243'],['Oliver Solberg','Toyota','238'],['Sami Pajari','','237']],dl:'Drivers',t:[['Toyota Gazoo Racing','','']],tl:'Manufacturers champion'},
+'IMSA':{season:'2026',champ:'Jack Aitken · Cadillac #31',d:[['Jack Aitken','Cadillac #31','']],dl:'GTP drivers champion',t:[['Cadillac','','']],tl:'GTP manufacturers and teams champion'},
+'WorldSBK':{season:'2026',champ:'Nicolo Bulega · Aruba.it Racing – Ducati',d:[['Nicolo Bulega','Aruba.it Racing – Ducati','726'],['Iker Lecuona','Aruba.it Racing – Ducati','563'],['Yari Montella','Barni Spark Racing','']],dl:'Riders',t:[['Aruba.it Racing – Ducati','',''],['Ducati','','']],tl:'Teams and manufacturers champions'},
+'Supercars':{season:'2026',champ:'Broc Feeney · Red Bull Ampol Racing',d:[['Broc Feeney','Red Bull Ampol Racing','']],dl:'Drivers champion',t:[['Ford','','']],tl:'Champion manufacturer'}
+};
+function art(s){
+  const c=col(s),k=ARTK[s]||{sky:'day',g:'track',v:'stock',n:'7'};
+  const W=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#111"/><circle cx="${x}" cy="${y}" r="${r*.42}" fill="#8a8f98"/>`;
+  let o='';
+  // sky
+  if(k.sky==='night'){o+=`<rect width="320" height="160" fill="#0b1030"/>`+[[20,18],[60,40],[96,14],[140,30],[182,12],[226,36],[268,16],[300,44],[40,64],[250,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('')+`<circle cx="284" cy="30" r="11" fill="#f3f1d0"/>`}
+  else if(k.sky==='dusk')o+=`<rect width="320" height="160" fill="#f2a65a"/><rect y="70" width="320" height="60" fill="#f6c27a"/><circle cx="70" cy="112" r="26" fill="#ffe3a0"/>`;
+  else o+=`<rect width="320" height="160" fill="#bfe1f5"/><circle cx="276" cy="32" r="15" fill="#ffd54f"/><ellipse cx="90" cy="34" rx="30" ry="9" fill="#fff" opacity=".9"/><ellipse cx="200" cy="22" rx="22" ry="7" fill="#fff" opacity=".8"/>`;
+  // background
+  if(k.g==='oval')o+=`<rect y="64" width="320" height="44" fill="#7d8796"/>`+Array.from({length:3},(_,r)=>Array.from({length:32},(_,i)=>`<circle cx="${i*10+5+(r%2)*5}" cy="${72+r*10}" r="2.6" fill="${['#e94b4b','#ffd166','#4ea8de','#fff'][(i+r)%4]}"/>`).join('')).join('')+`<rect y="104" width="320" height="22" fill="#eceff3"/><rect y="104" width="320" height="3" fill="${c}"/>`;
+  if(k.g==='hills'||k.g==='hills2')o+=`<path d="M0 126 Q50 86 110 116 T220 106 T320 112 V126Z" fill="${k.g==='hills'?'#7fb77e':'#c9a46b'}"/>`;
+  if(k.g==='forest')o+=Array.from({length:12},(_,i)=>`<path d="M${i*28-6} 126 l16 -${40+(i*13)%24} l16 ${40+(i*13)%24}z" fill="${i%2?'#2f6b3a':'#3d8048'}"/>`).join('');
+  if(k.g==='city')o+=[[0,70,40],[38,52,30],[66,84,26],[90,44,36],[124,66,30],[152,38,28],[178,76,34],[210,56,30],[238,80,28],[264,48,32],[294,70,26]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${126-y}" fill="#1c2452"/>`+Array.from({length:Math.floor((120-y)/12)},(_,j)=>`<rect x="${x+6}" y="${y+8+j*12}" width="5" height="5" fill="#ffd66b" opacity="${(j+x)%3?'.9':'.3'}"/><rect x="${x+w-12}" y="${y+8+j*12}" width="5" height="5" fill="#ffd66b" opacity="${(j+x)%2?'.8':'.25'}"/>`).join('')).join('');
+  // ground
+  o+=k.g==='forest'?`<rect y="124" width="320" height="36" fill="#a8855a"/><path d="M0 146 Q160 136 320 150" stroke="#8d6c45" stroke-width="3" fill="none"/>`:`<rect y="124" width="320" height="36" fill="${k.sky==='night'?'#2a2d36':'#3a3d43'}"/><path d="M0 144H320" stroke="#fff" stroke-width="2" stroke-dasharray="20 14" opacity=".8"/>`;
+  if(k.g==='kerb')o+=Array.from({length:20},(_,i)=>`<rect x="${i*16}" y="121" width="16" height="6" fill="${i%2?'#fff':'#e10600'}"/>`).join('');
+  // speed lines / dust
+  if(k.v==='rally')o+=`<ellipse cx="40" cy="112" rx="40" ry="18" fill="#dcc7a2" opacity=".9"/><ellipse cx="14" cy="96" rx="22" ry="12" fill="#e7d6b6" opacity=".85"/><ellipse cx="70" cy="122" rx="26" ry="9" fill="#cdb48a" opacity=".9"/>`;
+  else o+=`<path d="M6 92h34M14 102h30M2 112h40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`;
+  // vehicle
+  if(k.v==='ow'){
+    o+=`<rect x="60" y="80" width="8" height="30" fill="#222"/><rect x="50" y="76" width="32" height="8" rx="2" fill="${c}"/><path d="M66 114 L70 98 L120 95 L150 91 L168 78 L198 78 L208 91 L252 97 L298 106 L302 114 Z" fill="${c}"/><path d="M120 104H244" stroke="#fff" stroke-width="3" opacity=".55"/><rect x="284" y="110" width="26" height="5" rx="2" fill="#222"/><circle cx="186" cy="82" r="8" fill="#ffd400"/><rect x="187" y="78.5" width="8" height="4" rx="1" fill="#222"/>`;
+    if(k.halo)o+=`<path d="M172 80 Q188 66 208 82" stroke="#222" stroke-width="4" fill="none"/>`;
+    if(k.screen)o+=`<path d="M200 70 L216 88" stroke="#a9dcff" stroke-width="7" stroke-linecap="round" opacity=".85"/>`;
+    if(k.bolt)o+=`<path d="M146 96 h12 l-7 7 h11 l-19 15 l6 -11 h-10z" fill="#fff"/>`;
+    o+=W(96,112,17)+W(258,114,14);
+  }else if(k.v==='stock'||k.v==='rally'){
+    o+=`<rect x="44" y="86" width="20" height="5" fill="#222"/><path d="M48 118 L50 96 L92 90 L122 68 L214 68 L246 90 L288 96 L292 118 Z" fill="${c}"/><path d="M128 74 L210 74 L232 90 L106 90 Z" fill="#1d2b3a"/><rect x="166" y="74" width="5" height="16" fill="${c}"/><path d="M52 108H288" stroke="#fff" stroke-width="2" opacity=".35"/><circle cx="160" cy="104" r="11" fill="#fff"/><text x="160" y="109" text-anchor="middle" font-size="13" font-weight="800" fill="#111" font-family="Arial,sans-serif">${k.n}</text>`;
+    if(k.v==='rally')o+=`<rect x="150" y="62" width="30" height="7" rx="2" fill="#222"/><rect x="270" y="98" width="14" height="6" rx="2" fill="#fff6b0"/><path d="M60 112 Q90 104 120 116" stroke="#8d6c45" stroke-width="4" fill="none" opacity=".7"/>`;
+    o+=W(96,118,16)+W(244,118,16);
+  }else if(k.v==='proto'){
+    if(k.beam)o+=`<path d="M298 104 L320 86 L320 128 Z" fill="#fff6a8" opacity=".4"/>`;
+    o+=`<path d="M70 98 L78 68 L98 68 L102 96 Z" fill="${c}"/><rect x="50" y="64" width="56" height="6" rx="2" fill="#222"/><path d="M36 118 L40 100 L100 94 L140 76 L196 72 L236 86 L300 102 L304 118 Z" fill="${c}"/><path d="M146 80 L194 76 L222 88 L134 90 Z" fill="#1d2b3a"/><path d="M288 102 l14 3 -4 6 -12 -2z" fill="#fff6a8"/><rect x="200" y="96" width="26" height="14" rx="3" fill="#fff"/><text x="213" y="107" text-anchor="middle" font-size="10" font-weight="800" fill="#111" font-family="Arial,sans-serif">7</text>`;
+    o+=W(92,118,16)+W(254,118,16);
+  }else if(k.v==='bike'){
+    const R=(x)=>`<circle cx="${x}" cy="112" r="19" fill="none" stroke="#111" stroke-width="8"/><circle cx="${x}" cy="112" r="6" fill="#8a8f98"/>`;
+    o+=R(100)+R(222)+`<path d="M96 100 L80 84 L132 80 Z" fill="${c}"/><path d="M98 102 L130 78 L196 72 L240 92 L228 108 L150 112 Z" fill="${c}"/><path d="M200 72 L228 68 L238 88 Z" fill="#a9dcff"/><circle cx="168" cy="98" r="10" fill="#fff"/><text x="168" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#111" font-family="Arial,sans-serif">${k.n}</text><path d="M140 80 Q172 52 208 62 L202 74 Q170 66 152 86 Z" fill="#222"/><path d="M152 86 L176 100 L164 106 L140 92 Z" fill="#333"/><circle cx="210" cy="62" r="11" fill="#fff"/><path d="M211 56 h10 v7 h-10z" fill="#222"/>`;
+  }
+  return `<svg viewBox="0 0 320 160" role="img" aria-label="${esc('Illustration for '+s)}">${o}</svg>`;
+}
 function renderObGrid(){
   const ss=allSeries();
-  $('obGrid').innerHTML=ss.map(s=>`<button class="obsc" style="--c:${col(s)}" data-obs="${esc(s)}" aria-pressed="${obSel.has(s)}">${esc(s)}<span class="ck">✓</span></button>`).join('');
+  $('obGrid').innerHTML=ss.map(s=>`<button class="obsc" style="--c:${col(s)}" data-obs="${esc(s)}" aria-pressed="${obSel.has(s)}"><span class="art">${pic(s)}</span><span class="ck">✓</span><span class="nm">${esc(s)}</span>${DESC[s]?`<span class="ds">${esc(DESC[s])}</span>`:''}</button>`).join('');
   $('ob2n').disabled=!obSel.size;
   $('obAll').textContent=obSel.size===ss.length?'Clear all':'Select all';
 }
 function closeOb(){$('ob').hidden=true;document.body.style.overflow=''}
 function finishOb(){
   S.user={name:$('obName').value.trim()};
-  S.hidden=allSeries().filter(s=>!obSel.has(s));
+  S.followed=[...obSel];S.hidden=[];
   S.onboarded=true;save();closeOb();
   if(tab!=='cal')setTab('cal');render();scrollTo(0,0);
 }
@@ -568,7 +754,48 @@ function personalize(){
 }
 $('obName').addEventListener('input',()=>{$('ob1n').disabled=!$('obName').value.trim()});
 $('obName').addEventListener('keydown',x=>{if(x.key==='Enter'&&$('obName').value.trim())obStep(2)});
-function render(){personalize();tickCd();renderFilters();renderCal();renderDay();renderLower();renderWatched();}
+function renderDisc(){
+  const un=allSeries().filter(s=>!S.followed.includes(s));
+  $('discN').textContent=un.length||'';
+  $('dT').textContent=uname()?`Discover more racing, ${uname()}`:'Discover more racing';
+  $('dGrid').innerHTML=un.length?un.map(s=>{
+    const nx=S.events.filter(e=>e.series===s&&e.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    const n=S.events.filter(e=>e.series===s&&e.date.startsWith('2027')).length;
+    return `<div class="dcard" style="--c:${col(s)}"><span class="art">${pic(s)}</span><span class="nm">${esc(s)}</span>${DESC[s]?`<span class="ds">${esc(DESC[s])}</span>`:''}<span class="nx">${n} races in 2027${nx?` · next: <b>${esc(fmtShort(nx.date))}</b>, ${esc(nx.title)}`:''}</span><button data-fol="${esc(s)}">+ Add to my calendar</button></div>`}).join(''):`<p class="empty">You're following every series${uname()?', '+esc(uname()):''}. New ones will show up here when they're added.</p>`;
+  $('dFollow').innerHTML=fol().map(s=>`<span style="--c:${col(s)}">${esc(s)}<button data-unf="${esc(s)}" aria-label="Remove ${esc(s)} from my calendar">✕</button></span>`).join('');
+}
+function renderSeries(){
+  const ss=fol();
+  $('serT').textContent=uname()?`${uname()}'s series`:'My series';
+  const li=(r,i)=>`<li><span class="p">${i+1}</span><span class="n">${esc(r[0])}${r[1]?`<span class="tm">${esc(r[1])}</span>`:''}</span><span class="pt">${r[2]?esc(r[2])+(/^[−-]/.test(r[2])?'':' pts'):''}</span></li>`;
+  $('serList').innerHTML=ss.length?ss.map(s=>{
+    const ev=S.events.filter(e=>e.series===s);
+    const n27=ev.filter(e=>e.date.startsWith('2027')).length;
+    const nx=ev.filter(e=>e.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);
+    const st=STAND[s];const watch=(nx&&nx.watch)||'';
+    const ls=S.links[s]||[];
+    return `<article class="sc" style="--c:${col(s)}"><span class="art">${pic(s)}</span><div class="bd">
+      <h3>${esc(s)}</h3>${DESC[s]?`<p class="ds">${esc(DESC[s])}</p>`:''}
+      <div class="facts"><div><b>${n27}</b><span>Races in 2027</span></div><div><b>${nx?esc(fmtShort(nx.date)):'–'}</b><span>${nx?esc('Next: '+nx.title):'Next race'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Races you watched'}</span></div>${watch?`<div><b style="font-size:19px">${esc(watch)}</b><span>${esc(priceFor(watch)||'Where to watch')}${priceFor(watch)?'*':''}</span></div>`:''}</div>
+      ${st?`<div class="champ"><span class="tr" aria-hidden="true">🏆</span><div><b>${esc(st.champ)}</b><span>${esc(st.season)} champion</span></div></div>
+      <div class="stg"><div><h4>${esc(st.season+' final · '+st.dl)}</h4><ol>${st.d.map(li).join('')}</ol></div>${st.t?`<div><h4>${esc(st.season+' final · '+st.tl)}</h4><ol>${st.t.map(li).join('')}</ol></div>`:''}</div>`:''}
+      <div class="scl">${ls.map(l=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}<span class="sp"></span><button class="ghost" data-unf="${esc(s)}">Remove from my calendar</button></div>
+    </div></article>`}).join('')+`<p class="srcn">Standings are each series' final results from last season, checked in December 2026. 2027 standings will replace them once the season starts. *Prices may change.</p>`
+    :`<p class="empty">You're not following any series yet. Pick some on the Discover tab.</p>`;
+}
+function openPm(){
+  $('pmName').value=uname();$('pmAv').textContent=(uname()[0]||'?').toUpperCase();
+  const w=S.events.filter(e=>e.watched),r=w.filter(e=>e.rating);
+  $('pmStats').innerHTML=`<div><b>${fol().length}</b><span>Series followed</span></div><div><b>${w.length}</b><span>Races watched</span></div><div><b>${avgOf(r)}</b><span>Average rating</span></div>`;
+  $('pm').hidden=false;$('pmName').focus();
+}
+$('pmForm').addEventListener('submit',x=>{x.preventDefault();const n=$('pmName').value.trim();if(!n)return;S.user={...(S.user||{}),name:n};save();$('pm').hidden=true;render();toast('Profile saved');$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000)});
+$('pmName').addEventListener('input',()=>{$('pmAv').textContent=($('pmName').value.trim()[0]||'?').toUpperCase()});
+$('pmX').addEventListener('click',()=>{$('pm').hidden=true});
+$('pmRedo').addEventListener('click',()=>{$('pm').hidden=true;openOb()});
+$('pm').addEventListener('click',x=>{if(x.target.id==='pm')$('pm').hidden=true});
+function render(){personalize();renderDisc();renderSeries();$('meName').textContent=uname();tickCd();renderFilters();renderCal();renderDay();renderLower();renderWatched();}
 
 let editing=null;
 function openForm(e,date){
@@ -589,13 +816,14 @@ $('evForm').addEventListener('submit',x=>{
   const d={series:$('fSeries').value.trim(),title:$('fTitle').value.trim(),date:$('fDate').value,time:$('fTime').value,watch:$('fWatch').value.trim(),watchUrl:$('fUrl').value.trim(),from:$('fFrom').value};
   if(editing&&editing.sessions&&d.date!==editing.date){const n=Math.round((parse(d.date)-parse(editing.date))/864e5);editing.sessions.forEach(s=>{s.d=addD(s.d,n)})}
   if(editing&&editing.sessions&&d.time){const r=editing.sessions.filter(s=>/race|start|prix/i.test(s.n));if(r.length)r[r.length-1].t=d.time}
+  if(d.series&&!S.followed.includes(d.series))S.followed.push(d.series);
   if(editing)Object.assign(editing,d);else S.events.push({id:uid(),...d,watched:false,rating:null});
   sel=d.date;view=parse(d.date);view.setDate(1);
   save();closeForm();render();
 });
 $('cancel').addEventListener('click',closeForm);
 $('modal').addEventListener('click',x=>{if(x.target.id==='modal')closeForm()});
-document.addEventListener('keydown',x=>{if(x.key==='Escape'&&!$('modal').hidden)closeForm()});
+document.addEventListener('keydown',x=>{if(x.key==='Escape'&&!$('modal').hidden)closeForm();if(x.key==='Escape')$('pm').hidden=true});
 $('addBtn').addEventListener('click',()=>openForm());
 $('addDay').addEventListener('click',()=>openForm(null,sel));
 $('prev').addEventListener('click',()=>{view.setMonth(view.getMonth()-1);renderCal()});
@@ -605,6 +833,7 @@ $('todayBtn').addEventListener('click',()=>{sel=T;view=parse(T);view.setDate(1);
 $('linkForm').addEventListener('submit',x=>{
   x.preventDefault();
   const s=$('lSeries').value.trim();
+  if(!S.followed.includes(s))S.followed.push(s);
   (S.links[s]=S.links[s]||[]).push({id:uid(),label:$('lLabel').value.trim(),url:$('lUrl').value.trim()});
   $('lLabel').value='';$('lUrl').value='';
   save();render();
@@ -621,11 +850,14 @@ document.addEventListener('click',x=>{
   if(b.id==='ob2n'){finishOb();return}
   if(b.id==='obX'){closeOb();return}
   if(b.id==='obAll'){obSel=obSel.size===allSeries().length?new Set():new Set(allSeries());renderObGrid();return}
-  if(b.id==='profileBtn'){openOb();return}
+  if(b.id==='seriesBtn'){setTab('series');scrollTo(0,0);return}
+  if(b.id==='meBtn'){openPm();return}
+  if(b.dataset.fol){const s=b.dataset.fol;if(!S.followed.includes(s))S.followed.push(s);S.hidden=S.hidden.filter(x=>x!==s);save();render();toast(`${s} added to your calendar`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
+  if(b.dataset.unf){const s=b.dataset.unf;S.followed=S.followed.filter(x=>x!==s);S.hidden=S.hidden.filter(x=>x!==s);save();render();toast(`${s} moved to Discover`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
   if(b.dataset.tab){setTab(b.dataset.tab);return}
   if(b.dataset.ws!==undefined){wSel=wSel===b.dataset.ws?null:b.dataset.ws;renderWatched();return}
   if(b.dataset.f){const s=b.dataset.f;S.hidden=S.hidden.includes(s)?S.hidden.filter(x=>x!==s):[...S.hidden,s];save();render();return}
-  if(b.dataset.fa){S.hidden=b.dataset.fa==='all'?[]:allSeries();save();render();return}
+  if(b.dataset.fa){S.hidden=b.dataset.fa==='all'?[]:fol();save();render();return}
   if(b.dataset.d){if(tab!=='cal'){setTab('cal');scrollTo(0,0)}sel=b.dataset.d;const d=parse(sel);if(d.getMonth()!==view.getMonth()||d.getFullYear()!==view.getFullYear()){view=d;view.setDate(1)}render();if((b.classList.contains('row')&&innerWidth<900)||b.id==='cd')$('day').scrollIntoView({behavior:'smooth'});}
   else if(b.dataset.e)openForm(find(b.dataset.e));
   else if(b.dataset.x){const i=S.events.findIndex(e=>e.id===b.dataset.x);lastDel={e:S.events[i],i};S.trash=[S.events[i],...S.trash].slice(0,100);S.events.splice(i,1);save();render();toast('Race deleted')}
@@ -645,8 +877,10 @@ $('loadBk').addEventListener('click',()=>{try{const d=JSON.parse($('bk').value);
 
 render();
 if(location.hash==='#watched')setTab('watched');
+if(location.hash==='#discover')setTab('discover');
+if(location.hash==='#series')setTab('series');
 if(!S.onboarded)openOb();
-addEventListener('hashchange',()=>setTab(location.hash==='#watched'?'watched':'cal'));
+addEventListener('hashchange',()=>setTab({'#watched':'watched','#discover':'discover','#series':'series'}[location.hash]||'cal'));
 }
 </script>
 </body>
