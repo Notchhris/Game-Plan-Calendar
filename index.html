@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Race calendar</title>
+<meta name="claude:search" content="A personal motorsport calendar app with the 2027 schedules of ten major racing series and filters by series. Pick a day to see which races are on and where to watch them, save favourite links for each racing series, tick races off as watched and rate them from 1 to 10. Bold red and white racing look on a black background with a month grid beside a day panel. Like a race weekend planner or a motorsport TV guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme]{color-scheme:dark;--bg:#000;--card:#161616;--ink:#f2f0ea;--mute:#a9a49c;--line:#2e2e2e;--red:#d7141a;--redink:#ff6266;--soft:#1f1f1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-style:italic;font-weight:800;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.primary{background:var(--red);border-color:var(--red);color:#fff}
+.ghost{background:transparent;border-color:transparent;color:var(--mute)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:22px}
+header h1{font-size:clamp(34px,6vw,52px)}
+header h1 span{color:#000}
+header p{margin:2px 0 0;color:#fff}
+header .primary{background:#fff;color:var(--red);border-color:#fff}
+header .sp{flex:1}
+.flag{height:14px;background:repeating-conic-gradient(#141414 0 25%,#fff 0 50%) 0 0/14px 14px;}
+</style>
+<header>
+  <div class="wrap">
+    <div><h1>Race <span>calendar</span></h1><p>What's on, where to watch it, and how good it was.</p></div>
+    <span class="sp"></span>
+    <button class="primary" id="addBtn">+ Add race</button>
+  </div>
+  <div class="flag"></div>
+</header>
+
+<style>
+.tabs{display:flex;gap:6px;margin-top:18px}
+.tab{border-radius:99px;padding:0 18px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<nav class="wrap tabs" role="tablist" aria-label="Views"><button class="tab" role="tab" data-tab="cal" aria-selected="true">Calendar</button><button class="tab" role="tab" data-tab="watched" aria-selected="false">Watched &amp; rated</button></nav>
+<div id="vCal">
+<style>
+.note{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px}
+.fl{font-weight:600;color:var(--mute);margin-right:4px}
+.fchip{min-height:38px;padding:0 12px;border-radius:99px;background:var(--c);border-color:var(--c);color:#fff;font-size:14px}
+.fchip.off{background:transparent;color:var(--mute);border-color:var(--line);text-decoration:line-through}
+.fall{min-height:38px;padding:0 12px;border-radius:99px;font-size:14px;background:transparent}
+.main{display:grid;gap:20px;margin-top:16px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.mhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mhead h2{font-size:32px;flex:1}
+.mhead button{padding:0 12px}
+.wd,#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd span{font-size:13px;color:var(--mute);text-align:center;font-weight:600;padding-bottom:4px}
+.cell{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:64px;padding:6px;border-radius:8px;background:var(--soft);border:2px solid transparent;text-align:left;overflow:hidden}
+.cell .n{font-weight:700;font-size:14px}
+.cell.out{opacity:.4}
+.cell.today .n{color:var(--redink)}
+.cell.today{border-color:#5a1d1f}
+.cell.sel{border-color:var(--red);background:var(--card)}
+.cell i{display:block;font-style:normal;height:6px;border-radius:3px;background:var(--c);font-size:0;overflow:hidden}
+.cell i.w{opacity:.45}
+.cell i.pre{opacity:.55}
+.cell i.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-8px}
+.cell i.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:-8px}
+.cell em{font-style:normal;font-size:13px;color:var(--mute);line-height:1}
+@media(min-width:700px){.cell{min-height:94px}.cell i{height:auto;font-size:13px;line-height:1.35;padding:1px 6px;color:#fff;white-space:nowrap;text-overflow:ellipsis;font-weight:600}}
+</style>
+<div class="wrap">
+  <div class="filters" id="filters" role="group" aria-label="Filter by series"></div>
+  <p class="note">2027 dates come from each series' official calendar. Sessions follow each series' usual weekend format; official start times aren't out yet, so they show TBA. Type a time into any session once it's announced. Where to watch is for the US. *Subscription prices are US monthly prices checked in December 2026 and may change, so check the service before you sign up.</p>
+  <div class="main">
+    <section class="panel" aria-label="Month">
+      <div class="mhead">
+        <h2 id="month"></h2>
+        <button id="prev" aria-label="Previous month">‹</button>
+        <button id="todayBtn">Today</button>
+        <button id="next" aria-label="Next month">›</button>
+      </div>
+      <div class="wd"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div id="grid"></div>
+    </section>
+
+<style>
+#day h2{font-size:30px}
+#day .sub{color:var(--mute);margin:2px 0 14px;font-size:15px}
+.ev{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:12px 14px;margin-bottom:12px;background:var(--card)}
+.ev.done{background:var(--soft)}
+.ev .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.chip{background:var(--c);color:#fff;font-weight:700;font-size:13px;padding:2px 8px;border-radius:99px}
+.time{font-weight:600;color:var(--mute);font-size:15px}
+.ev h3{font-size:25px;margin:6px 0 4px}
+.ev p{margin:2px 0}
+.watch b{font-weight:600}
+.price{font-size:14px;color:var(--mute)}
+a{color:var(--redink);font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}
+.acts{display:flex;align-items:center;gap:4px;margin-top:8px;flex-wrap:wrap}
+.acts .sp{flex:1}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.rate{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:6px}
+.rate button{padding:0;min-height:40px;font-size:15px;border-radius:6px}
+.rate button.fill{background:#4a1a1c;border-color:transparent}
+.rate button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.ratel{font-size:14px;color:var(--mute);margin-top:8px}
+.empty{color:var(--mute);padding:18px 0}
+.trash{margin:4px 0 14px;border:1px dashed var(--line);border-radius:10px;padding:0 12px}
+.trash summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--mute)}
+.trow{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid var(--line);border-left:4px solid var(--c);padding:8px 0 8px 10px}
+.trow .m{font-size:14px;color:var(--mute)}
+.sess{list-style:none;padding:0;margin:8px 0 4px;border-top:1px solid var(--line)}
+.sess li{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto 2.4em;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--mute)}
+.sess li.now{color:var(--ink);font-weight:600}
+.sess li.now .sd{color:var(--redink)}
+.sess .sd{font-size:14px}
+.sess input{min-height:38px;width:auto;padding:0 6px;font-size:16px}
+.sess .tba{font-size:13px;color:var(--mute)}
+</style>
+    <section class="panel" id="day" aria-live="polite">
+      <h2 id="dayTitle"></h2>
+      <p class="sub" id="daySub"></p>
+      <div id="dayList"></div>
+      <button id="addDay">+ Add race on this day</button>
+    </section>
+  </div>
+</div>
+
+<style>
+.lower{display:grid;gap:20px;margin:20px auto 0}
+@media(min-width:900px){.lower{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.lower h2{font-size:30px;margin-bottom:10px}
+.cd{display:grid;gap:2px;width:100%;text-align:left;background:var(--red);border:0;color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:14px;font-weight:400;min-height:auto}
+.cd[hidden]{display:none}
+.cd .cl{font-size:14px;font-weight:600;opacity:.9}
+.cd b{font:italic 800 clamp(34px,5vw,46px)/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.cd .ct{font-weight:600}
+.cd .cw{font-size:14px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stats div{background:var(--soft);border-radius:10px;padding:10px}
+.stats b{display:block;font:italic 800 30px/1 "Barlow Condensed",sans-serif}
+.stats span{font-size:13px;color:var(--mute)}
+.row{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);background:none;border-radius:0;border-inline:0;border-bottom:0;text-align:left;width:100%;font-weight:400;min-height:auto}
+.row .d{font-weight:700;color:var(--redink);font-size:15px}
+.row .t{font-weight:600}
+.row .m{font-size:14px;color:var(--mute)}
+.ser{border-top:1px solid var(--line);padding:10px 0}
+.ser h3{font-size:22px;display:flex;align-items:center;gap:8px}
+.ser h3::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
+.ser ul{list-style:none;padding:0;margin:4px 0 0}
+.ser li{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.ser li button{min-height:36px;padding:0 10px}
+.more{width:100%;margin-top:6px;background:transparent}
+.ser .none{font-size:14px;color:var(--mute)}
+.addl{display:grid;gap:8px;margin-top:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.addl .full{grid-column:1/-1}
+input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);width:100%}
+</style>
+<div class="wrap lower">
+  <section class="panel">
+    <h2>Up next</h2>
+    <button class="cd" id="cd"></button>
+    <div class="stats" id="stats"></div>
+    <div id="next6"></div>
+  </section>
+  <section class="panel">
+    <h2>Series links</h2>
+    <p class="ratel" style="margin-top:0">Save sites you use for each series, like timing pages or streams. They show on every race in that series.</p>
+    <div id="series"></div>
+    <form class="addl" id="linkForm">
+      <input class="full" id="lSeries" list="seriesList" placeholder="Series, e.g. Formula 1" required aria-label="Series">
+      <input id="lLabel" placeholder="Label, e.g. Live timing" required aria-label="Link label">
+      <input id="lUrl" placeholder="Website address" required aria-label="Website address" inputmode="url">
+      <button class="full primary" type="submit">Save link</button>
+    </form>
+  </section>
+</div>
+</div>
+
+<style>
+#vWatched{margin-top:20px}
+#vWatched h2{font-size:30px;margin:26px 0 4px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.big div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;border-top:6px solid var(--c,var(--red))}
+.big b{display:block;font:italic 800 clamp(36px,7vw,56px)/1 "Barlow Condensed",sans-serif}
+.big span{font-size:14px;color:var(--mute)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.scard{text-align:left;border-left:6px solid var(--c);padding:12px;min-height:auto;display:grid;gap:4px;font-weight:400}
+.scard[aria-pressed=true]{background:var(--soft);outline:2px solid var(--c);outline-offset:-2px}
+.scard .nm{font-weight:700}
+.scard b{font:italic 800 34px/1 "Barlow Condensed",sans-serif}
+.scard .m{font-size:13px;color:var(--mute)}
+.bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
+.wrow{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;font-weight:400;min-height:auto}
+.wrow .d{font-weight:700;color:var(--redink);font-size:15px}
+.wrow .t{font-weight:600}
+.wrow .m{font-size:14px;color:var(--mute)}
+.wrow .sc{font:italic 800 26px/1 "Barlow Condensed",sans-serif;color:var(--c)}
+.wrow .sc.no{font:500 14px Barlow,sans-serif;color:var(--mute)}
+</style>
+<section id="vWatched" class="wrap" hidden>
+  <div class="big" id="wBig"></div>
+  <h2>By series</h2>
+  <p class="ratel" style="margin:0">Click a series to see its own numbers and races. Click it again to go back to all series.</p>
+  <div class="sgrid" id="wSeries"></div>
+  <h2 id="wListT">Watched races</h2>
+  <div class="panel" id="wList"></div>
+</section>
+
+
+<style>
+footer{margin:24px auto 40px}
+footer details{font-size:15px;color:var(--mute)}
+footer summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+footer textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink)}
+footer .b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+</style>
+<footer class="wrap">
+  <details>
+    <summary>Back up or restore your calendar</summary>
+    <p>Your races are saved in this browser only. Copy a backup to keep them safe, or paste one in to restore.</p>
+    <textarea id="bk" aria-label="Backup data"></textarea>
+    <div class="b"><button id="copyBk">Copy backup</button><button id="loadBk">Restore from box</button><span id="bkMsg"></span></div>
+  </details>
+</footer>
+
+<style>
+#modal{position:fixed;inset:0;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:16px;z-index:9}
+#modal[hidden]{display:none}
+#modal form{background:var(--card);border-radius:14px;padding:20px;width:min(520px,100%);display:grid;gap:10px;max-height:calc(100vh - 32px);overflow:auto}
+#modal h2{font-size:30px}
+#modal label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+#modal .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#modal .b{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#141414;color:#fff;border-radius:10px;padding:6px 6px 6px 16px;display:flex;gap:12px;align-items:center;z-index:10;max-width:calc(100% - 32px)}
+#toast[hidden]{display:none}
+#toast button{background:transparent;color:#ff8a8d;border:0}
+</style>
+<div id="modal" hidden>
+  <form id="evForm">
+    <h2 id="mTitle">Add race</h2>
+    <label>Series<input id="fSeries" list="seriesList" required placeholder="e.g. MotoGP"></label>
+    <label>Event<input id="fTitle" required placeholder="e.g. Qualifying, Main race"></label>
+    <div class="two"><label>Race day<input id="fDate" type="date" required></label><label>Race start time<input id="fTime" type="time"></label></div>
+    <label id="fFromL">First day of the weekend (optional)<input id="fFrom" type="date"></label>
+    <label>Where to watch<input id="fWatch" placeholder="e.g. TV channel or streaming service"></label>
+    <label>Watch link (optional)<input id="fUrl" inputmode="url" placeholder="Website address"></label>
+    <div class="b"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit">Save race</button></div>
+  </form>
+</div>
+<div id="toast" hidden><span id="tMsg"></span><button id="undo">Undo</button></div>
+<datalist id="seriesList"></datalist>
+
+<script>
+{
+const K='raceCal.v1';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>{u=(u||'').trim();if(!u)return '';return /^https?:\/\//i.test(u)?u:'https://'+u};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const now=new Date();const T=ymd(now);
+const off=n=>{const d=new Date(now);d.setDate(d.getDate()+n);return ymd(d)};
+const $=id=>document.getElementById(id);
+
+// 2027 season: [MM-DD, race, watch override]. Dates are race day; start times not yet announced.
+const SEASON={
+'Formula 1':{w:'Apple TV',u:'https://www.formula1.com',r:[['03-14','Bahrain Grand Prix'],['03-21','Saudi Arabian Grand Prix'],['04-04','Australian Grand Prix'],['04-11','Japanese Grand Prix'],['04-18','Chinese Grand Prix'],['05-02','Miami Grand Prix'],['05-23','Canadian Grand Prix'],['06-06','Monaco Grand Prix'],['06-20','Portuguese Grand Prix'],['07-04','British Grand Prix'],['07-11','Austrian Grand Prix'],['07-25','Belgian Grand Prix'],['08-01','Hungarian Grand Prix'],['09-05','Italian Grand Prix'],['09-12','Spanish Grand Prix'],['09-26','Azerbaijan Grand Prix'],['10-03','Turkish Grand Prix'],['10-10','Singapore Grand Prix'],['10-24','United States Grand Prix'],['10-31','Mexico City Grand Prix'],['11-07','São Paulo Grand Prix'],['11-20','Las Vegas Grand Prix'],['12-05','Qatar Grand Prix'],['12-12','Abu Dhabi Grand Prix']]},
+'NASCAR Cup':{w:'FOX Sports',u:'https://www.nascar.com',r:[['02-13','The Clash at Daytona'],['02-18','Duel at Daytona'],['02-21','Daytona 500'],['02-28','Autotrader 400 (EchoPark Speedway)'],['03-07','Texas Grand Prix (COTA)'],['03-14','Phoenix Raceway'],['03-21','Las Vegas Motor Speedway'],['04-04','Darlington Raceway'],['04-11','Bristol Motor Speedway'],['04-18','Cook Out 400 (Martinsville)'],['04-25','Jack Link\'s 500 (Talladega)'],['05-02','Würth 400 (Texas Motor Speedway)'],['05-09','Kansas Speedway'],['05-16','Dover Motor Speedway'],['05-23','All-Star Race (North Wilkesboro)'],['05-30','Coca-Cola 600 (Charlotte)','Prime Video'],['06-06','Nashville Superspeedway','Prime Video'],['06-13','Pocono Raceway','Prime Video'],['06-20','Michigan International Speedway','Prime Video'],['06-27','Chicagoland Speedway','Prime Video'],['07-04','Iowa Speedway','TNT Sports'],['07-11','Toyota/Save Mart 350 (Sonoma)','TNT Sports'],['07-18','Dollar Tree 400 (EchoPark Speedway)','TNT Sports'],['07-25','Brickyard 400 (Indianapolis)','TNT Sports'],['08-01','Naval Base Coronado (San Diego)','TNT Sports'],['08-14','Bass Pro Shops Night Race (Bristol)','USA Sports'],['08-22','Enjoy Illinois 300 (Gateway)','USA Sports'],['08-28','Coke Zero Sugar 400 (Daytona)','USA Sports'],['09-05','Southern 500 (Darlington)','USA Sports'],['09-11','Chase: Richmond Raceway','USA Sports'],['09-19','Chase: Watkins Glen','USA Sports'],['09-26','Chase: New Hampshire','USA Sports'],['10-03','Chase: Kansas Speedway','USA Sports'],['10-10','Chase: Las Vegas','USA Sports'],['10-17','Chase: Charlotte','USA Sports'],['10-24','Chase: Phoenix','USA Sports'],['10-31','Chase: YellaWood 500 (Talladega)','USA Sports'],['11-07','Chase: Xfinity 500 (Martinsville)','USA Sports'],['11-14','Chase finale: Homestead-Miami','USA Sports']]},
+'MotoGP':{w:'ESPN',u:'https://www.motogp.com',r:[['03-07','Thailand GP'],['03-14','Qatar GP'],['04-04','Brazil GP'],['04-11','Argentina GP'],['04-25','Americas GP (COTA)'],['05-09','Spanish GP (Jerez)'],['05-16','French GP (Le Mans)'],['05-30','Italian GP (Mugello)'],['06-13','Catalan GP (Barcelona)'],['06-27','Dutch TT (Assen)'],['07-11','German GP (Sachsenring)'],['07-18','Czech GP (Brno)'],['08-15','British GP (Silverstone)'],['08-29','Austrian GP'],['09-12','San Marino GP (Misano)'],['09-19','Aragon GP'],['10-03','Portuguese GP (Portimão)'],['10-17','Japanese GP'],['10-24','Malaysian GP'],['10-31','Indonesian GP'],['11-14','Australian GP (Adelaide)'],['11-28','Valencia GP']]},
+'IndyCar':{w:'FOX',u:'https://www.indycar.com',r:[['03-07','Grand Prix of St. Petersburg'],['03-13','Phoenix Raceway'],['03-21','Grand Prix of Arlington'],['04-04','Barber Motorsports Park'],['04-18','Grand Prix of Long Beach'],['05-08','Kansas Speedway'],['05-15','Sonsio Grand Prix (IMS road course)'],['05-30','111th Indianapolis 500'],['06-06','Detroit Grand Prix'],['06-13','World Wide Technology Raceway'],['06-27','Road America'],['07-04','Mid-Ohio'],['07-18','Barcelona'],['08-01','Grand Prix of Portland'],['08-15','Indy at Markham'],['08-28','Milwaukee Mile, race 1'],['08-29','Milwaukee Mile, race 2'],['09-05','Laguna Seca (finale)']]},
+'WEC':{w:'HBO Max',u:'https://www.fiawec.com',r:[['03-27','Qatar 1812km'],['04-11','6 Hours of Imola'],['04-25','6 Hours of Silverstone'],['05-15','6 Hours of Spa-Francorchamps'],['06-12','24 Hours of Le Mans (start)','truTV / HBO Max'],['07-11','6 Hours of São Paulo','truTV / HBO Max'],['09-12','Lone Star Le Mans (COTA)','truTV / HBO Max'],['09-26','6 Hours of Fuji'],['11-06','8 Hours of Bahrain']]},
+'Formula E':{w:'Disney+ / ESPN+',u:'https://www.fiaformulae.com',r:[['01-16','Mexico City E-Prix'],['02-06','Austin E-Prix (COTA)'],['02-20','Miami E-Prix'],['03-13','São Paulo E-Prix'],['04-03','Sanya E-Prix'],['04-16','Jeddah E-Prix, race 1'],['04-17','Jeddah E-Prix, race 2'],['05-01','Monaco E-Prix, race 1'],['05-02','Monaco E-Prix, race 2'],['05-08','Berlin E-Prix, race 1'],['05-09','Berlin E-Prix, race 2'],['05-29','Brands Hatch E-Prix, race 1'],['05-30','Brands Hatch E-Prix, race 2'],['06-18','Zandvoort E-Prix, race 1'],['06-19','Zandvoort E-Prix, race 2'],['06-26','Madrid E-Prix, race 1'],['06-27','Madrid E-Prix, race 2'],['07-10','Shanghai E-Prix, race 1'],['07-11','Shanghai E-Prix, race 2'],['07-24','Tokyo E-Prix, race 1'],['07-25','Tokyo E-Prix, race 2']]},
+'WRC':{w:'Rally.TV',u:'https://www.wrc.com',r:[['01-24','Rallye Monte-Carlo (Jan 21–24)'],['02-21','Rally Sweden (Feb 18–21)'],['03-21','Safari Rally Kenya (Mar 18–21)'],['04-11','Croatia Rally (Apr 8–11)'],['05-09','Rally Islas Canarias (May 6–9)'],['06-06','Rally Japan (Jun 3–6)'],['06-27','Acropolis Rally Greece (Jun 24–27)'],['07-11','Rally d\'Italia, Rome (Jul 8–11)'],['07-25','Rally Estonia (Jul 22–25)'],['08-01','Rally Finland (Jul 29–Aug 1)'],['08-29','Rally US, Tennessee (Aug 26–29)'],['10-03','Rally Scotland (Sep 30–Oct 3)'],['10-24','Rally del Paraguay (Oct 21–24)'],['11-07','Rally Chile Biobío (Nov 4–7)'],['11-28','Rally Saudi Arabia (Nov 25–28)']]},
+'IMSA':{w:'Peacock',u:'https://www.imsa.com',r:[['01-30','Rolex 24 at Daytona (start)','NBC / Peacock'],['03-20','12 Hours of Sebring'],['04-17','Grand Prix of Long Beach'],['05-02','Laguna Seca','NBC / Peacock'],['06-05','Detroit Sports Car Classic'],['06-27','Six Hours of The Glen'],['07-11','Canadian Tire Motorsport Park'],['08-08','Road America','NBC / Peacock'],['08-22','VIR'],['09-19','Battle on the Bricks (Indianapolis)','NBC / Peacock'],['10-09','Petit Le Mans (Road Atlanta)']]},
+'WorldSBK':{w:'RACER Network / WorldSBK VideoPass',u:'https://www.worldsbk.com',r:[['02-21','Australian Round (Phillip Island)'],['03-21','Portuguese Round (Portimão)'],['04-04','Spanish Round (Valencia)'],['04-18','Dutch Round (Assen)'],['05-23','Aragon Round'],['06-06','Czech Round (Most)'],['06-20','Emilia-Romagna Round (Misano)'],['07-11','UK Round (Donington Park)'],['09-05','French Round (Magny-Cours)'],['09-26','Italian Round (Cremona)'],['10-17','Estoril Round'],['10-31','Chinese Round (Shanghai)']]},
+'Supercars':{w:'Supercars official stream',u:'https://www.supercars.com',r:[['02-28','Sydney Super440'],['03-14','Tasmania Super440'],['04-04','Melbourne SuperSprint'],['05-09','Christchurch Super440'],['05-16','Taupo Super440'],['06-20','Darwin Triple Crown (night race)'],['07-11','Townsville 500'],['08-08','Perth Super440'],['08-29','Sandown 500'],['09-19','The Bend 500'],['10-10','Bathurst 1000'],['10-24','Gold Coast 500'],['11-07','Phillip Island 500'],['11-28','Adelaide Grand Final']]}
+};
+// Usual weekend formats: [session, days from race day]. Times are filled in when each series publishes them.
+const F1S=['Bahrain','Australian','Japanese','Canadian','Monaco','British','Italian','São Paulo','Qatar','Abu Dhabi'];
+const FMT={
+'Formula 1':[['Practice 1',-2],['Practice 2',-2],['Practice 3',-1],['Qualifying',-1],['Race',0]],
+'F1 Sprint':[['Practice 1',-2],['Sprint Qualifying',-2],['Sprint',-1],['Qualifying',-1],['Race',0]],
+'NASCAR Cup':[['Practice',-1],['Qualifying',-1],['Race',0]],
+'MotoGP':[['Practice 1',-2],['Practice',-2],['Practice 2',-1],['Qualifying',-1],['Sprint',-1],['Warm Up',0],['Race',0]],
+'IndyCar':[['Practice 1',-2],['Practice 2',-1],['Qualifying',-1],['Final Practice',-1],['Race',0]],
+'WEC':[['Free Practice 1',-2],['Free Practice 2',-2],['Free Practice 3',-1],['Qualifying & Hyperpole',-1],['Race',0]],
+'Formula E':[['Practice',0],['Qualifying',0],['Race',0]],
+'Formula E single':[['Practice 1',-1],['Practice 2',0],['Qualifying',0],['E-Prix',0]],
+'WRC':[['Shakedown',-3],['Stages, day 1',-2],['Stages, day 2',-1],['Final stages & Power Stage',0]],
+'IMSA':[['Practice 1',-2],['Practice 2',-1],['Qualifying',-1],['Race',0]],
+'WorldSBK':[['Free Practice 1',-2],['Free Practice 2',-2],['Free Practice 3',-1],['Superpole',-1],['Race 1',-1],['Superpole Race',0],['Race 2',0]],
+'Supercars':[['Practice',-2],['Qualifying',-1],['Race 1',-1],['Race 2',0]],
+'24 Hours of Le Mans':[['Free Practice 1',-3],['Qualifying',-3],['Hyperpole',-2],['Race start',0],['Race finish',1]],
+'Rolex 24':[['Practice',-2],['Qualifying',-2],['Race start',0],['Race finish',1]],
+'Indianapolis 500':[['Qualifying',-8],['Qualifying, pole shootout',-7],['Carb Day practice',-2],['Race',0]],
+'Bathurst':[['Practice',-3],['Practice',-2],['Qualifying',-2],['Top 10 Shootout',-1],['Race',0]]
+};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+function mk(series,title,date){
+  let f=FMT[series];
+  for(const k of ['24 Hours of Le Mans','Rolex 24','Indianapolis 500','Bathurst'])if(title.includes(k))f=FMT[k];
+  if(series==='Formula 1'&&F1S.some(n=>title.startsWith(n)))f=FMT['F1 Sprint'];
+  if(series==='Formula E'&&!/, race \d/.test(title))f=FMT['Formula E single'];
+  return f?f.map(([n,o])=>({n,d:addD(date,o),t:''})):null;
+}
+// Official session times, converted to US Eastern time: [session, date, start].
+const OFFICIAL={
+'2027-01-16|Mexico City E-Prix':[['Practice 1','2027-01-15','17:15'],['Practice 2','2027-01-16','08:30'],['Qualifying','2027-01-16','11:00'],['E-Prix','2027-01-16','16:05']]
+};
+const span=e=>e.sessions&&e.sessions.length?[e.sessions.reduce((a,s)=>s.d<a?s.d:a,e.date),e.sessions.reduce((a,s)=>s.d>a?s.d:a,e.date)]:[e.from&&e.from<e.date?e.from:e.date,e.date];
+// US monthly prices, checked December 2026. They change often.
+const PRICES={
+'Apple TV':'Apple TV $14.99/mo',
+'FOX':'Free over the air on FOX, or FOX One $19.99/mo',
+'FOX Sports':'FOX One $19.99/mo (some races free over the air on FOX)',
+'Prime Video':'Prime Video $8.99/mo, or included with Prime $14.99/mo',
+'TNT Sports':'HBO Max from $18.49/mo (live sports aren\'t in Basic with Ads)',
+'HBO Max':'HBO Max from $18.49/mo (live sports aren\'t in Basic with Ads)',
+'truTV / HBO Max':'truTV via cable or a live TV service; HBO Max from $18.49/mo',
+'USA Sports':'Cable or a live TV service',
+'ESPN':'ESPN Unlimited $31.99/mo',
+'Disney+ / ESPN+':'ESPN Select $13.99/mo',
+'Peacock':'Peacock Premium $12.99/mo',
+'NBC / Peacock':'Free over the air on NBC; Peacock Premium $12.99/mo',
+'Rally.TV':'Rally.TV from $12.99/mo',
+'RACER Network / WorldSBK VideoPass':'RACER+ $19.99/mo, or VideoPass (price on worldsbk.com)',
+'Supercars official stream':'Price on supercars.com'
+};
+const priceFor=w=>PRICES[(w||'').trim()]||'';
+const SC={'Formula 1':'#e10600','NASCAR Cup':'#c77700','MotoGP':'#1f5fd6','IndyCar':'#0a7f8f','WEC':'#7b3fe4','Formula E':'#0090c8','WRC':'#c2185b','IMSA':'#5b6b7a','WorldSBK':'#8a5a2b','Supercars':'#2f7d32'};
+
+let S=null;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!Array.isArray(S.events))S={events:[],links:{}};
+if(!S.links)S.links={};
+if(!Array.isArray(S.hidden))S.hidden=[];
+if(!Array.isArray(S.trash))S.trash=[];
+if(!S.s27){
+  if(S.sample){S.events=[];S.links={};S.sample=false}
+  for(const[s,d]of Object.entries(SEASON)){
+    d.r.forEach((r,i)=>S.events.push({id:`s27-${s}-${i}`,series:s,title:r[1],date:'2027-'+r[0],time:'',watch:r[2]||d.w,watchUrl:'',watched:false,rating:null,sessions:mk(s,r[1],'2027-'+r[0])}));
+    const ls=S.links[s]=S.links[s]||[];
+    if(!ls.some(l=>l.url===d.u))ls.push({id:uid(),label:'Official site',url:d.u});
+  }
+  S.s27=true;
+}
+if(!S.v3){
+  for(const e of S.events)if(String(e.id).startsWith('s27-Formula E-')&&e.sessions&&e.sessions.every(s=>!s.t))e.sessions=mk(e.series,e.title,e.date);
+  S.v3=true;
+}
+S.off=S.off||{};
+for(const[k,ss]of Object.entries(OFFICIAL)){
+  if(S.off[k])continue;
+  const[d,t]=k.split('|');const e=S.events.find(e=>e.date===d&&e.title===t);
+  if(e){e.sessions=ss.map(([n,d,t])=>({n,d,t}));S.off[k]=1}
+}
+// Races already run in December 2026, for rating.
+if(!S.p26){
+  if(!S.events.some(e=>e.id==='p26-f1-abu'))S.events.push({id:'p26-f1-abu',series:'Formula 1',title:'Abu Dhabi Grand Prix 2026 (season finale)',date:'2026-12-06',time:'',watch:'Apple TV',watchUrl:'',watched:false,rating:null,sessions:[{n:'Practice 1',d:'2026-12-04',t:''},{n:'Practice 2',d:'2026-12-04',t:''},{n:'Practice 3',d:'2026-12-05',t:''},{n:'Qualifying',d:'2026-12-05',t:''},{n:'Race',d:'2026-12-06',t:'08:00'}]});
+  S.p26=true;
+}
+if(!S.v2){
+  for(const e of S.events)if(String(e.id).startsWith('s27-')&&!e.sessions)e.sessions=mk(e.series,e.title,e.date);
+  S.v2=true;
+}
+try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+
+let sel=T;let view=parse(T);view.setDate(1);
+const COLORS=['#d7141a','#1f5fd6','#d08a00','#7b3fe4','#e0560b','#0a8f8f','#c2185b','#2f6f3a'];
+const col=s=>{if(SC[s])return SC[s];let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const vis=e=>!S.hidden.includes(e.series);
+const onDay=(e,d)=>{const[a,b]=span(e);return a<=d&&d<=b};
+const firstT=(e,d)=>{const ts=(e.sessions||[]).filter(s=>s.d===d&&s.t).map(s=>s.t).sort();return ts[0]||(e.date===d&&e.time)||'99'};
+const byDate=d=>S.events.filter(e=>onDay(e,d)&&vis(e)).sort((a,b)=>firstT(a,d).localeCompare(firstT(b,d))||(a.date===d?-1:0)-(b.date===d?-1:0));
+const raceT=e=>{const r=(e.sessions||[]).filter(s=>/race|start|prix/i.test(s.n)&&s.d===e.date);return (r.length&&r[r.length-1].t)||e.time};
+const fmtDay=s=>parse(s).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+const fmtShort=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+const fmtTime=t=>{if(!t)return 'Time TBA';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const allSeries=()=>[...new Set([...S.events.map(e=>e.series),...Object.keys(S.links)])].sort();
+
+function renderCal(){
+  $('month').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const start=new Date(view);start.setDate(1-((view.getDay()+6)%7));
+  let h='';
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const k=ymd(d);const es=byDate(k);
+    h+=`<button class="cell${d.getMonth()!==view.getMonth()?' out':''}${k===T?' today':''}${k===sel?' sel':''}" data-d="${k}" aria-label="${esc(fmtDay(k))}: ${es.length} race${es.length===1?'':'s'}"><span class="n">${d.getDate()}</span>${es.slice(0,3).map(e=>{const[a,b]=span(e);const c=[e.watched?'w':'',e.date!==k?'pre':'',k!==a?'cl':'',k!==b?'cr':''].filter(Boolean).join(' ');return `<i style="--c:${col(e.series)}"${c?` class="${c}"`:''}>${esc(e.series)}</i>`}).join('')}${es.length>3?`<em>+${es.length-3}</em>`:''}</button>`;
+  }
+  $('grid').innerHTML=h;
+}
+
+function card(e){
+  const links=S.links[e.series]||[];const u=url(e.watchUrl);const[a,b]=span(e);
+  const ss=(e.sessions||[]).map((s,i)=>({...s,i})).sort((x,y)=>(x.d+(x.t||'99')).localeCompare(y.d+(y.t||'99')));
+  return `<article class="ev${e.watched?' done':''}" style="--c:${col(e.series)}">
+  <div class="top"><span class="chip">${esc(e.series)}</span><span class="time">${esc(a===b?fmtTime(raceT(e)):fmtShort(a)+' – '+fmtShort(b))}</span></div>
+  <h3>${esc(e.title)}</h3>
+  ${ss.length?`<ul class="sess">${ss.map(s=>`<li class="${s.d===sel?'now':''}"><span class="sd">${esc(fmtShort(s.d))}</span><span class="sn">${esc(s.n)}</span><input type="time" value="${esc(s.t)}" data-st="${e.id}" data-si="${s.i}" aria-label="${esc(s.n+' start time, '+fmtShort(s.d))}"><span class="tba">${s.t?'':'TBA'}</span></li>`).join('')}</ul>`:''}
+  <p class="watch">Watch on: <b>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(e.watch||'Watch link')}</a>`:esc(e.watch||'Not set yet')}</b></p>
+  ${priceFor(e.watch)?`<p class="price">${esc(priceFor(e.watch))}*</p>`:''}
+  ${links.length?`<p class="links">${links.map(l=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</p>`:''}
+  <div class="acts"><label class="chk"><input type="checkbox" data-w="${e.id}"${e.watched?' checked':''}> Watched</label><span class="sp"></span><button class="ghost" data-e="${e.id}">Edit</button><button class="ghost" data-x="${e.id}">Delete</button></div>
+  ${e.watched?`<p class="ratel">${e.rating?`Your rating: <b>${e.rating}/10</b>`:'How was it? Rate 1 to 10'}</p><div class="rate" role="group" aria-label="Rating out of 10">${Array.from({length:10},(_,i)=>{const v=i+1;return `<button data-r="${e.id}" data-v="${v}" class="${e.rating===v?'on':e.rating&&v<e.rating?'fill':''}" aria-pressed="${e.rating===v}">${v}</button>`}).join('')}</div>`:''}
+  </article>`;
+}
+
+function renderDay(){
+  const es=byDate(sel);
+  $('dayTitle').textContent=sel===T?'Today':fmtDay(sel);
+  const n=es.reduce((c,e)=>c+(e.sessions?e.sessions.filter(s=>s.d===sel).length:(e.date===sel?1:0)),0);
+  $('daySub').textContent=(sel===T?fmtDay(sel)+' · ':'')+(es.length?`${es.length} event${es.length===1?'':'s'} · ${n} session${n===1?'':'s'} on this day`:'No races');
+  const tr=S.trash.filter(e=>onDay(e,sel));
+  $('dayList').innerHTML=(es.length?es.map(card).join(''):'<p class="empty">Nothing on this day yet.</p>')+(tr.length?`<details class="trash"><summary>Restore deleted races (${tr.length})</summary>${tr.map(e=>`<div class="trow" style="--c:${col(e.series)}"><span><b>${esc(e.title)}</b><br><span class="m">${esc(e.series)}</span></span><button data-rs="${esc(e.id)}">Restore</button></div>`).join('')}</details>`:'');
+}
+
+function renderLower(){
+  const up=S.events.filter(e=>e.date>=T&&!e.watched&&vis(e)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,6);
+  $('next6').innerHTML=up.length?up.map(e=>`<button class="row" data-d="${e.date}"><span class="d">${esc(e.date===T?'Today':fmtShort(e.date))}</span><span><span class="t">${esc(e.series)} · ${esc(e.title)}</span><br><span class="m">${esc(fmtTime(raceT(e)))} ·${esc(e.watch||'Where to watch not set')}</span></span></button>`).join(''):'<p class="empty">No upcoming races. Add one to get started.</p>';
+  const w=S.events.filter(e=>e.watched);const r=w.filter(e=>e.rating);
+  const avg=r.length?(r.reduce((s,e)=>s+e.rating,0)/r.length).toFixed(1):'–';
+  const best=r.slice().sort((a,b)=>b.rating-a.rating)[0];
+  $('stats').innerHTML=`<div><b>${w.length}</b><span>Races watched</span></div><div><b>${avg}</b><span>Average rating</span></div><div><b>${best?best.rating:'–'}</b><span>${best?esc('Best: '+best.series+' '+best.title):'Best race'}</span></div>`;
+  const ss=allSeries();
+  const LN=6,shown=linksAll?ss:ss.slice(0,LN);
+  $('series').innerHTML=shown.map(s=>{const ls=S.links[s]||[];return `<div class="ser" style="--c:${col(s)}"><h3>${esc(s)}</h3>${ls.length?`<ul>${ls.map(l=>`<li><a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a><button class="ghost" data-dl="${esc(s)}" data-id="${l.id}" aria-label="Remove ${esc(l.label)}">✕</button></li>`).join('')}</ul>`:'<p class="none">No links saved yet.</p>'}</div>`}).join('')+(ss.length>LN?`<button class="more" id="moreLinks" aria-expanded="${linksAll}">${linksAll?'Show less':`Show more (${ss.length-LN})`}</button>`:'');
+  $('seriesList').innerHTML=ss.map(s=>`<option value="${esc(s)}">`).join('');
+  $('bk').value=JSON.stringify({events:S.events,links:S.links});
+}
+
+function renderFilters(){
+  const ss=allSeries();
+  $('filters').innerHTML=`<span class="fl">Show</span>${ss.map(s=>`<button class="fchip${S.hidden.includes(s)?' off':''}" style="--c:${col(s)}" data-f="${esc(s)}" aria-pressed="${!S.hidden.includes(s)}">${esc(s)}</button>`).join('')}<button class="fall" data-fa="all">All</button><button class="fall" data-fa="none">None</button>`;
+}
+let tab='cal',wSel=null,linksAll=false;
+function setTab(t){
+  tab=t;$('vCal').hidden=t!=='cal';$('vWatched').hidden=t!=='watched';
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  const hsh=t==='cal'?'#calendar':'#watched';if(location.hash!==hsh)try{history.replaceState(null,'',hsh)}catch(e){}
+}
+const avgOf=a=>a.length?(a.reduce((s,e)=>s+e.rating,0)/a.length).toFixed(1):'–';
+function renderWatched(){
+  const w=S.events.filter(e=>e.watched);
+  const list=(wSel?w.filter(e=>e.series===wSel):w).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const lr=list.filter(e=>e.rating);
+  const best=lr.slice().sort((a,b)=>b.rating-a.rating)[0],worst=lr.slice().sort((a,b)=>a.rating-b.rating)[0];
+  const c=wSel?col(wSel):'var(--red)';
+  $('wBig').innerHTML=`<div style="--c:${c}"><b>${avgOf(lr)}</b><span>Average rating · ${esc(wSel||'all series')}</span></div><div style="--c:${c}"><b>${list.length}</b><span>Races watched · ${lr.length} rated</span></div><div style="--c:${c}"><b>${best?best.rating+(worst&&worst!==best?' / '+worst.rating:''):'–'}</b><span>${best?esc('Best: '+best.title)+(worst&&worst!==best?esc(' · Lowest: '+worst.title):''):'Best and lowest rating'}</span></div>`;
+  const groups={};w.forEach(e=>(groups[e.series]=groups[e.series]||[]).push(e));
+  const ss=Object.keys(groups).sort((a,b)=>(+avgOf(groups[b].filter(e=>e.rating))||0)-(+avgOf(groups[a].filter(e=>e.rating))||0));
+  $('wSeries').innerHTML=ss.length?ss.map(s=>{const g=groups[s],r=g.filter(e=>e.rating),a=avgOf(r);return `<button class="scard" style="--c:${col(s)}" data-ws="${esc(s)}" aria-pressed="${wSel===s}"><span class="nm">${esc(s)}</span><b>${a}</b><span class="bar"><i style="width:${r.length?a*10:0}%"></i></span><span class="m">${g.length} watched · ${r.length} rated</span></button>`}).join(''):'<p class="empty">Tick "Watched" on a race in the calendar and it will show up here.</p>';
+  $('wListT').textContent=wSel?wSel+' races watched':'All watched races';
+  $('wList').innerHTML=list.length?list.map(e=>`<button class="wrow" style="--c:${col(e.series)}" data-d="${e.date}"><span class="d">${esc(fmtShort(e.date))}</span><span><span class="t">${esc(e.title)}</span><br><span class="m">${esc(e.series)}</span></span><span class="sc${e.rating?'':' no'}">${e.rating?e.rating+'/10':'Not rated'}</span></button>`).join(''):'<p class="empty">No watched races yet.</p>';
+}
+function nextUp(){
+  const now=new Date();let best=null;
+  for(const e of S.events){
+    if(!vis(e)||e.watched)continue;
+    const ss=e.sessions&&e.sessions.length?e.sessions:[{n:'Race',d:e.date,t:e.time}];
+    for(const s of ss){
+      if(!s.d||s.d<T)continue;
+      let dt=parse(s.d),tba=!s.t;
+      if(!tba){const[hh,mm]=s.t.split(':').map(Number);dt.setHours(hh,mm,0,0);if(dt<=now)continue}
+      if(!best||dt<best.dt||(+dt===+best.dt&&best.tba&&!tba))best={e,s,dt,tba};
+    }
+  }
+  return best;
+}
+function tickCd(){
+  const n=nextUp(),el=$('cd');if(!el)return;
+  if(!n){el.hidden=true;return}
+  el.hidden=false;el.dataset.d=n.s.d;el.style.setProperty('--c',col(n.e.series));
+  let big;
+  if(n.tba){const days=Math.round((n.dt-parse(T))/864e5);big=days<=0?'Today':days===1?'Tomorrow':`${days} days`}
+  else{let s=Math.max(0,Math.floor((n.dt-new Date())/1e3));const d=Math.floor(s/86400);s%=86400;const hr=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;big=`${d?d+'d ':''}${pad(hr)}h ${pad(m)}m ${pad(s)}s`}
+  el.innerHTML=`<span class="cl">Next up · ${esc(n.e.series)}</span><b>${big}</b><span class="ct">${esc(n.e.title)} · ${esc(n.s.n)}</span><span class="cw">${esc(fmtShort(n.s.d))} · ${n.tba?'time TBA':esc(fmtTime(n.s.t))}</span>`;
+}
+setInterval(tickCd,1000);
+function render(){tickCd();renderFilters();renderCal();renderDay();renderLower();renderWatched();}
+
+let editing=null;
+function openForm(e,date){
+  editing=e||null;
+  $('mTitle').textContent=e?'Edit race':'Add race';
+  $('fSeries').value=e?e.series:'';$('fTitle').value=e?e.title:'';
+  $('fDate').value=e?e.date:(date||sel);$('fTime').value=e?raceT(e)||'':'';
+  $('fWatch').value=e?e.watch||'':'';$('fUrl').value=e?e.watchUrl||'':'';$('fFrom').value=e?e.from||'':'';$('fFromL').hidden=!!(e&&e.sessions);
+  $('modal').hidden=false;$('fSeries').focus();
+}
+const closeForm=()=>{$('modal').hidden=true};
+
+let lastDel=null,tTimer=null;
+function toast(msg){$('tMsg').textContent=msg;$('toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>{$('toast').hidden=true},6000)}
+
+$('evForm').addEventListener('submit',x=>{
+  x.preventDefault();
+  const d={series:$('fSeries').value.trim(),title:$('fTitle').value.trim(),date:$('fDate').value,time:$('fTime').value,watch:$('fWatch').value.trim(),watchUrl:$('fUrl').value.trim(),from:$('fFrom').value};
+  if(editing&&editing.sessions&&d.date!==editing.date){const n=Math.round((parse(d.date)-parse(editing.date))/864e5);editing.sessions.forEach(s=>{s.d=addD(s.d,n)})}
+  if(editing&&editing.sessions&&d.time){const r=editing.sessions.filter(s=>/race|start|prix/i.test(s.n));if(r.length)r[r.length-1].t=d.time}
+  if(editing)Object.assign(editing,d);else S.events.push({id:uid(),...d,watched:false,rating:null});
+  sel=d.date;view=parse(d.date);view.setDate(1);
+  save();closeForm();render();
+});
+$('cancel').addEventListener('click',closeForm);
+$('modal').addEventListener('click',x=>{if(x.target.id==='modal')closeForm()});
+document.addEventListener('keydown',x=>{if(x.key==='Escape'&&!$('modal').hidden)closeForm()});
+$('addBtn').addEventListener('click',()=>openForm());
+$('addDay').addEventListener('click',()=>openForm(null,sel));
+$('prev').addEventListener('click',()=>{view.setMonth(view.getMonth()-1);renderCal()});
+$('next').addEventListener('click',()=>{view.setMonth(view.getMonth()+1);renderCal()});
+$('todayBtn').addEventListener('click',()=>{sel=T;view=parse(T);view.setDate(1);render()});
+
+$('linkForm').addEventListener('submit',x=>{
+  x.preventDefault();
+  const s=$('lSeries').value.trim();
+  (S.links[s]=S.links[s]||[]).push({id:uid(),label:$('lLabel').value.trim(),url:$('lUrl').value.trim()});
+  $('lLabel').value='';$('lUrl').value='';
+  save();render();
+});
+
+document.addEventListener('click',x=>{
+  const b=x.target.closest('button');if(!b)return;
+  const find=id=>S.events.find(e=>e.id===id);
+  if(b.dataset.rs){const t=S.trash.find(e=>e.id===b.dataset.rs);if(t){S.trash=S.trash.filter(e=>e!==t);S.events.push(t);save();render();toast('Race restored');$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000)}return}
+  if(b.id==='moreLinks'){linksAll=!linksAll;renderLower();return}
+  if(b.dataset.tab){setTab(b.dataset.tab);return}
+  if(b.dataset.ws!==undefined){wSel=wSel===b.dataset.ws?null:b.dataset.ws;renderWatched();return}
+  if(b.dataset.f){const s=b.dataset.f;S.hidden=S.hidden.includes(s)?S.hidden.filter(x=>x!==s):[...S.hidden,s];save();render();return}
+  if(b.dataset.fa){S.hidden=b.dataset.fa==='all'?[]:allSeries();save();render();return}
+  if(b.dataset.d){if(tab!=='cal'){setTab('cal');scrollTo(0,0)}sel=b.dataset.d;const d=parse(sel);if(d.getMonth()!==view.getMonth()||d.getFullYear()!==view.getFullYear()){view=d;view.setDate(1)}render();if((b.classList.contains('row')&&innerWidth<900)||b.id==='cd')$('day').scrollIntoView({behavior:'smooth'});}
+  else if(b.dataset.e)openForm(find(b.dataset.e));
+  else if(b.dataset.x){const i=S.events.findIndex(e=>e.id===b.dataset.x);lastDel={e:S.events[i],i};S.trash=[S.events[i],...S.trash].slice(0,100);S.events.splice(i,1);save();render();toast('Race deleted')}
+  else if(b.dataset.r){const e=find(b.dataset.r);const v=+b.dataset.v;e.rating=e.rating===v?null:v;save();render()}
+  else if(b.dataset.dl){const s=b.dataset.dl;S.links[s]=(S.links[s]||[]).filter(l=>l.id!==b.dataset.id);if(!S.links[s].length)delete S.links[s];save();render()}
+});
+document.addEventListener('change',x=>{
+  const st=x.target.dataset&&x.target.dataset.st;
+  if(st){const e=S.events.find(e=>e.id===st);const s=e&&e.sessions[+x.target.dataset.si];if(s){s.t=x.target.value;save();render()}return}
+  const w=x.target.dataset&&x.target.dataset.w;if(!w)return;
+  const e=S.events.find(e=>e.id===w);e.watched=x.target.checked;if(!e.watched)e.rating=null;save();render();
+});
+$('undo').addEventListener('click',()=>{if(lastDel){S.trash=S.trash.filter(t=>t.id!==lastDel.e.id);S.events.splice(lastDel.i,0,lastDel.e);lastDel=null;save();render()}$('toast').hidden=true});
+
+$('copyBk').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bk').value);$('bkMsg').textContent='Copied.'}catch(e){$('bk').select();$('bkMsg').textContent='Select all and copy the text above.'}});
+$('loadBk').addEventListener('click',()=>{try{const d=JSON.parse($('bk').value);if(!Array.isArray(d.events))throw 0;S={events:d.events,links:d.links||{},hidden:[],s27:true};save();render();$('bkMsg').textContent='Restored.'}catch(e){$('bkMsg').textContent='That backup could not be read.'}});
+
+render();
+if(location.hash==='#watched')setTab('watched');
+addEventListener('hashchange',()=>setTab(location.hash==='#watched'?'watched':'cal'));
+}
+</script>
+</body>
+</html>
