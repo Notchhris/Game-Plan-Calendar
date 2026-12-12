@@ -310,6 +310,8 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 <style>
 #pick{position:fixed;inset:0;z-index:15;background:#000;overflow:auto}
 #pick[hidden]{display:none}
+
+.ph.lg{background:#fff;padding:6px}.ph.lg img{width:100%;height:100%;object-fit:contain;display:block}
 #pick .pc{width:min(1040px,100%);margin:0 auto;padding:28px 16px 48px}
 .pklg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.pklg[hidden]{display:none}
 #pick h2{font-size:clamp(30px,5vw,44px)}
@@ -773,10 +775,10 @@ function obLabels(){const st=obSteps();
 function obNext(){const st=obSteps();if(obIdx>=st.length-1&&st[obIdx]!=='ob1')finishOb();else obStep(obIdx+1)}
 const ph=(label,big)=>`<span class="ph">${big?`<b>${esc(big)}</b>`:esc(label||'Image coming soon')}</span>`;
 function renderSportsGrid(){
-  $('obSGrid').innerHTML=SORDER.map(k=>{const s=SPORTS[k];return `<button class="obsc" style="--c:${s.c}" data-osp="${k}" aria-pressed="${sportSel.has(k)}">${ph()}<span class="ck">✓</span><span class="nm">${esc(s.name)}</span><span class="ds">${esc(s.desc)}</span><span class="tag">${esc(s.tag)}</span></button>`}).join('');
+  $('obSGrid').innerHTML=SORDER.map(k=>{const s=SPORTS[k];return `<button class="obsc" style="--c:${s.c}" data-osp="${k}" aria-pressed="${sportSel.has(k)}">${SPIC.includes(k)?spic(k):ph()}<span class="ck">✓</span><span class="nm">${esc(s.name)}</span><span class="ds">${esc(s.desc)}</span><span class="tag">${esc(s.tag)}</span></button>`}).join('');
   $('obSn').disabled=!sportSel.size;obLabels();
 }
-const teamGrid=(sp,set,attr)=>TS[sp].g.map(([g,gl])=>`<h3 class="conf">${gl}</h3><div class="nbag">${Object.entries(TS[sp].T).filter(([,v])=>v[2]===g).sort((a,b)=>(a[1][0]+a[1][1]).localeCompare(b[1][0]+b[1][1])).map(([a,v])=>`<button class="obsc" style="--c:${v[3]}" ${attr}="${a}" aria-pressed="${set.has(a)}">${ph('',a)}<span class="ck">✓</span><span class="nm">${esc(v[0]+' '+v[1])}</span></button>`).join('')}</div>`).join('');
+const teamGrid=(sp,set,attr)=>TS[sp].g.map(([g,gl])=>`<h3 class="conf">${gl}</h3><div class="nbag">${Object.entries(TS[sp].T).filter(([,v])=>v[2]===g).sort((a,b)=>(a[1][0]+a[1][1]).localeCompare(b[1][0]+b[1][1])).map(([a,v])=>`<button class="obsc" style="--c:${v[3]}" ${attr}="${a}" aria-pressed="${set.has(a)}">${tpic(sp,a)}<span class="ck">✓</span><span class="nm">${esc(v[0]+' '+v[1])}</span></button>`).join('')}</div>`).join('');
 const ab=n=>{const w=n.replace(/^(FC|AC|AS|SS|SSC|RC|RB|1\. FC|SC|SV|TSG|US|OGC|AZ|NEC|PSV) /,'').split(/[\s/-]+/).map(x=>x.replace(/[^A-Za-zÀ-ÿ]/g,'')).filter(Boolean);return(w.length>1?w[0][0]+w[w.length-1].slice(0,2):w[0]||n).slice(0,3).toUpperCase()};
 const lgCard=(l,set,attr)=>{const L=SOC[l];return `<button class="obsc" style="--c:${L.c}" ${attr}="${l}" aria-pressed="${set.has(l)}">${ph('Logo coming soon')}<span class="ck">✓</span><span class="nm">${esc(L.name)}</span><span class="ds">${esc(L.desc)}</span></button>`};
 const socTeamGrid=(lgs,sets,attr)=>lgs.map(l=>`<h3 class="conf">${esc(SOC[l].name)}${sets[l]&&sets[l].size?` · ${sets[l].size} picked`:' · every match'}</h3><div class="nbag">${SOC[l].t.map(t=>`<button class="obsc" style="--c:${SOC[l].c}" ${attr}="${l}|${esc(t)}" aria-pressed="${!!(sets[l]&&sets[l].has(t))}">${ph('',ab(t))}<span class="ck">✓</span><span class="nm">${esc(t)}</span></button>`).join('')}</div>`).join('');
@@ -1023,6 +1025,12 @@ nfl:{name:'NFL',T:NFL,g:[['AFC','AFC'],['NFC','NFC']],u:'https://www.nfl.com',su
 mlb:{name:'MLB',T:MLB,g:[['AL','American League'],['NL','National League']],u:'https://www.mlb.com',su:'https://www.mlb.com/schedule',gm:'games'}
 };
 const TSK=Object.keys(TS);
+// Sport card images supplied by the user: img/sport/<key>.jpg
+const SPIC=['nba','nfl'];
+const spic=k=>SPIC.includes(k)?`<span class="ph lg"><img src="img/sport/${k}.jpg" alt="${esc(SPORTS[k].name)} logo" loading="lazy"></span>`:ph('Logo coming soon');
+// Team logos supplied by the user: img/<sport>/<CODE>.jpg (white tiles). Add a code here when its file is added.
+const LOGOS={nba:Object.keys(NBA),nfl:Object.keys(NFL),mlb:[]};
+const tpic=(sp,a,sq)=>(LOGOS[sp]||[]).includes(a)?`<span class="ph lg${sq?' sq':''}"><img src="img/${sp}/${a}.jpg" alt="${esc(TS[sp].T[a]?TS[sp].T[a][0]+' '+TS[sp].T[a][1]:a)} logo" loading="lazy"></span>`:ph('',a).replace('class="ph"',sq?'class="ph sq"':'class="ph"');
 // Soccer leagues. Times in the data are already converted to ET.
 const SOC={
 epl:{name:'Premier League',c:'#9b4dff',desc:'England. 20 clubs, 380 matches, August to May.',watch:'Peacock',u:'https://www.premierleague.com'},
@@ -2443,7 +2451,7 @@ function renderDisc(){
   let o='';
   if(off.length)o+=`<h3 class="dh">Sports</h3><div class="dgrid">${off.map(k=>{const sp=SPORTS[k],pick=TS[k]||k==='soccer';
     const nx=pick?null:S.events.filter(e=>e.sport===k&&e.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];
-    return `<div class="dcard" style="--c:${sp.c}">${ph('Logo coming soon')}<span class="nm">${esc(sp.name)}</span><span class="ds">${esc(sp.desc)}</span><span class="nx">${pick?(k==='soccer'?'You pick leagues, then teams if you want.':'You pick which teams to follow.'):nx?`Next: <b>${esc(fmtShort(span(nx)[0]))}</b>, ${esc(nx.title)}`:''}</span>${pick?`<button data-pick="${k}">Follow</button>`:`<button data-addsport="${k}">Add to my calendar</button>`}</div>`}).join('')}</div>`;
+    return `<div class="dcard" style="--c:${sp.c}">${spic(k)}<span class="nm">${esc(sp.name)}</span><span class="ds">${esc(sp.desc)}</span><span class="nx">${pick?(k==='soccer'?'You pick leagues, then teams if you want.':'You pick which teams to follow.'):nx?`Next: <b>${esc(fmtShort(span(nx)[0]))}</b>, ${esc(nx.title)}`:''}</span>${pick?`<button data-pick="${k}">Follow</button>`:`<button data-addsport="${k}">Add to my calendar</button>`}</div>`}).join('')}</div>`;
   if(un.length)o+=`<h3 class="dh">Racing series</h3><div class="dgrid">${un.map(s=>{
     const nx=S.events.filter(e=>e.series===s&&e.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];
     const n=S.events.filter(e=>e.series===s&&e.date.startsWith('2027')).length;
@@ -2488,7 +2496,7 @@ function renderSeries(){
     const up=ev.filter(e=>e.date>=T).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);
     const nt=sp==='nba'?up.find(e=>e.watch&&e.watch!=='NBA League Pass / local TV'):up[0];
     const vs=e=>e.home===t?'vs '+tn(sp,e.away):'at '+tn(sp,e.home);
-    pre+=`<article class="sc" style="--c:${v[3]}">${ph('',t).replace('class="ph"','class="ph sq"')}<div class="bd"><h3>${esc(v[0]+' '+v[1])}</h3><p class="ds">${C.name} · ${esc(gl)}</p>
+    pre+=`<article class="sc" style="--c:${v[3]}">${tpic(sp,t,1)}<div class="bd"><h3>${esc(v[0]+' '+v[1])}</h3><p class="ds">${C.name} · ${esc(gl)}</p>
       <div class="facts"><div><b>${up.length}</b><span>Upcoming games loaded</span></div><div><b>${up[0]?esc(fmtShort(up[0].date)):'–'}</b><span>${up[0]?esc('Next: '+vs(up[0])):'Next game'}</span></div>${wFact(w,r,'Games you watched')}${nt?`<div><b style="font-size:19px">${esc(nt.watch)}</b><span>${sp==='nba'?'Next national TV game: '+esc(fmtShort(nt.date)):esc(priceFor(nt.watch)?priceFor(nt.watch)+'*':'Next game')}</span></div>`:''}</div></div><div class="bd2">
       <h4>Next games</h4><ol class="ulist">${up.slice(0,5).map(e=>`<li><span class="d">${esc(fmtShort(e.date))}</span><span>${esc(vs(e))}<span class="m">${esc(e.watch)}</span></span><span class="t">${esc(e.time?fmtTime(e.time):'Time TBA')}</span></li>`).join('')||'<li><span></span><span class="m">No games loaded yet.</span><span></span></li>'}</ol>
       <div class="scl"><a href="${C.su}" rel="noopener">${C.name} schedule ↗</a><button class="ghost" data-pick="${sp}">Change ${C.name} teams</button><span class="sp"></span><button class="ghost" data-unk="${C.name}:${t}">Remove from my calendar</button></div></div></article>`;

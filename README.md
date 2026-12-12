@@ -72,6 +72,9 @@ The Wednesday update also keeps NFL, soccer and tennis current through the `UPD`
 index.html   the whole app: page, styles, season data and code
 img/         one wide photo per racing series, used on the welcome and Discover cards (NBA, UFC and sport images coming)
 img/sq/      square crops of the same photos, used on the My events cards
+img/nba/     NBA team logos (one per team code, white square tiles)
+img/nfl/     NFL team logos (one per team code, white square tiles)
+img/sport/   sport logos for the setup and Discover cards (nba.jpg, nfl.jpg)
 README.md    this file
 ```
 
