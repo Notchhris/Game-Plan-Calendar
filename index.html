@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Game Plan Calendar</title>
-<meta name="claude:search" content="Game Plan Calendar, a personal sports calendar for NBA teams, UFC cards and ten racing series, with filters and where to watch. Pick a day to see which races are on and where to watch them, save favourite links for each racing series, tick races off as watched and rate them from 1 to 10. Bold red and white racing look on a black background with a month grid beside a day panel. Like a race weekend planner or a motorsport TV guide.">
+<meta name="claude:search" content="Game Plan Calendar, a personal sports calendar for NBA, NFL and MLB teams, soccer leagues, tennis majors, UFC cards and ten racing series, with filters and where to watch. Pick a day to see what is on and where to watch it, save links for each sport or league, tick events off as watched and rate them from 1 to 10. Bold red and white look on a black background with a month grid beside a day panel. Like a sports TV guide or game-day planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -311,6 +311,7 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 #pick{position:fixed;inset:0;z-index:15;background:#000;overflow:auto}
 #pick[hidden]{display:none}
 #pick .pc{width:min(1040px,100%);margin:0 auto;padding:28px 16px 48px}
+.pklg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.pklg[hidden]{display:none}
 #pick h2{font-size:clamp(30px,5vw,44px)}
 #pick .pbar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;padding:14px 0;background:#000;margin-top:16px;border-top:1px solid var(--line)}
 #pick .pbar .sp{flex:1}
@@ -319,7 +320,8 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
   <div class="obh"><div class="wrap"><h1>Game Plan <span>Calendar</span></h1></div><div class="flag"></div></div>
   <div class="pc">
     <h2 id="pickT">Choose your NBA teams</h2>
-    <p class="ratel">Only your teams' games go on the calendar.</p>
+    <p class="ratel" id="pickSub">Only your teams' games go on the calendar.</p>
+    <div id="pickLg" class="pklg"></div>
     <div id="pickGrid"></div>
     <div class="pbar"><button id="pickAll">Select all</button><span class="sp"></span><button id="pickX">Cancel</button><button class="primary" id="pickSave">Save</button></div>
   </div>
@@ -447,12 +449,26 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <div class="obg sp3" id="obSGrid" role="group" aria-label="Sports"></div>
       <div class="obbar"><span class="sp"></span><button class="obBack">Back</button><button class="primary obNext" id="obSn">Next</button></div>
     </section>
-    <section id="obN" hidden>
+    <section id="obTm" hidden>
       <p class="obs obstep"></p>
-      <h2 id="obNT">Which NBA teams do you follow?</h2>
+      <h2 id="obTT">Which teams do you follow?</h2>
       <p>Only your teams' games go on the calendar.</p>
-      <div id="obNGrid"></div>
-      <div class="obbar"><button id="obNAll">Select all</button><span class="sp"></span><button class="obBack">Back</button><button class="primary obNext" id="obNn">Next</button></div>
+      <div id="obTGrid"></div>
+      <div class="obbar"><button id="obTAll">Select all</button><span class="sp"></span><button class="obBack">Back</button><button class="primary obNext" id="obTn">Next</button></div>
+    </section>
+    <section id="obL" hidden>
+      <p class="obs obstep"></p>
+      <h2 id="obLT">Which soccer leagues do you follow?</h2>
+      <p>Pick leagues first. Next, you can narrow each one down to your teams.</p>
+      <div id="obLGrid" class="obg" role="group" aria-label="Soccer leagues"></div>
+      <div class="obbar"><button id="obLAll">Select all</button><span class="sp"></span><button class="obBack">Back</button><button class="primary obNext" id="obLn">Next</button></div>
+    </section>
+    <section id="obM" hidden>
+      <p class="obs obstep"></p>
+      <h2 id="obMT">Any favorite teams?</h2>
+      <p>Optional. Pick teams to only see their matches, or leave a league empty to get every match in it.</p>
+      <div id="obMGrid"></div>
+      <div class="obbar"><span class="sp"></span><button class="obBack">Back</button><button class="primary obNext" id="obMn">Next</button></div>
     </section>
     <section id="ob2" hidden>
       <p class="obs obstep"></p>
@@ -586,6 +602,8 @@ if(!S.p26){
 }
 if(!Array.isArray(S.sports))S.sports=S.onboarded?['racing']:[];
 if(!Array.isArray(S.nbaTeams))S.nbaTeams=[];
+if(!S.teams)S.teams={nba:S.nbaTeams};for(const k of['nba','nfl','mlb'])if(!Array.isArray(S.teams[k]))S.teams[k]=[];delete S.nbaTeams;
+if(!S.soc)S.soc={leagues:[],teams:{}};
 if(!S.v2){
   for(const e of S.events)if(String(e.id).startsWith('s27-')&&!e.sessions)e.sessions=mk(e.series,e.title,e.date);
   S.v2=true;
@@ -598,21 +616,23 @@ const COLORS=['#d7141a','#1f5fd6','#d08a00','#7b3fe4','#e0560b','#0a8f8f','#c218
 const col=s=>{if(SC[s])return SC[s];let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
 const fol=()=>allSeries().filter(s=>S.followed.includes(s));
 const vis=e=>{
-  if(e.sport==='nba')return S.sports.includes('nba')&&[e.home,e.away].some(t=>S.nbaTeams.includes(t)&&!S.hidden.includes('NBA:'+t));
-  if(e.sport==='ufc')return S.sports.includes('ufc')&&!S.hidden.includes('UFC');
+  if(TS[e.sport]){const my=S.teams[e.sport]||[],n=TS[e.sport].name;if(!S.sports.includes(e.sport))return false;return(e.all?my:[e.home,e.away].filter(t=>my.includes(t))).some(t=>!S.hidden.includes(n+':'+t))}
+  if(e.sport==='soccer'){if(!S.sports.includes('soccer')||!S.soc.leagues.includes(e.lg)||S.hidden.includes('SOC:'+e.lg))return false;const tp=S.soc.teams[e.lg]||[];return e.all||!tp.length||tp.includes(e.home)||tp.includes(e.away)}
+  if(e.sport==='ufc'||e.sport==='tennis')return S.sports.includes(e.sport)&&!S.hidden.includes(e.series);
   return S.sports.includes('racing')&&S.followed.includes(e.series)&&!S.hidden.includes(e.series);
 };
-const ecol=e=>{if(e.sport==='nba'){const t=[e.home,e.away].find(t=>S.nbaTeams.includes(t))||e.home;return NBA[t]?NBA[t][3]:col('NBA')}return col(e.series)};
-const elab=e=>e.sport==='nba'?`${e.away} @ ${e.home}`:e.series;
+const ecol=e=>{if(TS[e.sport]&&!e.all){const T=TS[e.sport].T,t=[e.home,e.away].find(t=>(S.teams[e.sport]||[]).includes(t))||e.home;return T[t]?T[t][3]:col(e.series)}if(e.sport==='soccer')return SOC[e.lg].c;return col(e.series)};
+const elab=e=>TS[e.sport]&&!e.all?`${e.away} @ ${e.home}`:e.sport==='soccer'&&!e.all?`${e.home} v ${e.away}`:e.short||e.series;
 const onDay=(e,d)=>{const[a,b]=span(e);return a<=d&&d<=b};
 const firstT=(e,d)=>{const ts=(e.sessions||[]).filter(s=>s.d===d&&s.t).map(s=>s.t).sort();return ts[0]||(e.date===d&&e.time)||'99'};
 const byDate=d=>S.events.filter(e=>onDay(e,d)&&vis(e)).sort((a,b)=>firstT(a,d).localeCompare(firstT(b,d))||(a.date===d?-1:0)-(b.date===d?-1:0));
-const raceT=e=>{const r=(e.sessions||[]).filter(s=>/race|start|prix|tip-off|main card/i.test(s.n)&&s.d===e.date);return (r.length&&r[r.length-1].t)||e.time};
+const MAINRX=/race|start|prix|tip-off|main card|kickoff|first pitch|^final$/i;
+const raceT=e=>{const r=(e.sessions||[]).filter(s=>MAINRX.test(s.n)&&s.d===e.date);return (r.length&&r[r.length-1].t)||e.time};
 const fmtDay=s=>parse(s).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
 const fmtShort=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
 const fmtTime=t=>{if(!t)return 'Time TBA';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
 const isRacing=e=>!e.sport||e.sport==='racing';
-const allSeries=()=>[...new Set([...S.events.filter(isRacing).map(e=>e.series),...Object.keys(S.links).filter(k=>k!=='NBA'&&k!=='UFC')])].sort();
+const allSeries=()=>[...new Set([...S.events.filter(isRacing).map(e=>e.series),...Object.keys(S.links).filter(k=>!OTHER().includes(k))])].sort();
 
 function renderCal(){
   $('month').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
@@ -631,7 +651,7 @@ function card(e){
   const mw=myW(e.series);const links=(S.links[e.series]||[]).filter(l=>l!==mw);const own=!e.watchUrl&&mw;const u=url(e.watchUrl)||(mw?url(mw.url):'');const sn=e.sport==='nba'?'NBA':e.series;const[a,b]=span(e);
   const ss=(e.sessions||[]).map((s,i)=>({...s,i})).sort((x,y)=>(x.d+(x.t||'99')).localeCompare(y.d+(y.t||'99')));
   return `<article class="ev${e.watched?' done':''}" style="--c:${ecol(e)}">
-  <div class="top"><span class="chip">${esc(e.sport==='nba'?'NBA · '+e.away+' @ '+e.home:e.series)}</span><span class="time">${esc(a===b?fmtTime(raceT(e)):fmtShort(a)+' – '+fmtShort(b))}</span></div>
+  <div class="top"><span class="chip">${esc(TS[e.sport]&&!e.all?TS[e.sport].name+' · '+e.away+' @ '+e.home:e.series)}</span><span class="time">${esc(a===b?fmtTime(raceT(e)):fmtShort(a)+' – '+fmtShort(b))}</span></div>
   <h3>${esc(e.title)}</h3>${e.venue?`<p class="price">${esc(e.venue)}</p>`:''}
   ${ss.length?`<ul class="sess">${ss.map(s=>`<li class="${s.d===sel?'now':''}"><span class="sd">${esc(fmtShort(s.d))}</span><span class="sn">${esc(s.n)}</span><input type="time" value="${esc(s.t)}" data-st="${e.id}" data-si="${s.i}" aria-label="${esc(s.n+' start time, '+fmtShort(s.d))}"><span class="tba">${s.t?'':'TBA'}</span></li>`).join('')}</ul>`:''}
   <p class="watch">Watch on: <b>${u?`<a href="${esc(u)}" rel="noopener">${esc(!e.watchUrl&&mw?mw.label:(e.watch||'Watch link'))} ↗</a>`:esc(e.watch||'Not set yet')}</b></p>
@@ -659,16 +679,18 @@ function renderLower(){
   const avg=r.length?(r.reduce((s,e)=>s+e.rating,0)/r.length).toFixed(1):'–';
   const best=r.slice().sort((a,b)=>b.rating-a.rating)[0];
   $('stats').innerHTML=`<div><b>${w.length}</b><span>Events watched</span></div><div><b>${avg}</b><span>Average rating</span></div><div><b>${best?best.rating:'–'}</b><span>${best?esc('Best: '+best.series+' '+best.title):'Best race'}</span></div>`;
-  const ss=[...(S.sports.includes('nba')?['NBA']:[]),...(S.sports.includes('ufc')?['UFC']:[]),...(S.sports.includes('racing')?fol():[])];
+  const ss=myNames();
   const LN=6,shown=linksAll?ss:ss.slice(0,LN);
   $('series').innerHTML=shown.map(s=>{const ls=S.links[s]||[];return `<div class="ser" style="--c:${col(s)}"><h3>${esc(s)}</h3>${ls.length?`<ul>${ls.map(l=>`<li><a href="${esc(url(l.url))}" rel="noopener">${esc(l.label)} ↗</a><button class="ghost" data-dl="${esc(s)}" data-id="${l.id}" aria-label="Remove ${esc(l.label)}">✕</button></li>`).join('')}</ul>`:'<p class="none">No links saved yet.</p>'}</div>`}).join('')+(ss.length>LN?`<button class="more" id="moreLinks" aria-expanded="${linksAll}">${linksAll?'Show less':`Show more (${ss.length-LN})`}</button>`:'');
-  $('seriesList').innerHTML=['NBA','UFC',...allSeries()].map(s=>`<option value="${esc(s)}">`).join('');
+  $('seriesList').innerHTML=[...OTHER(),...allSeries()].map(s=>`<option value="${esc(s)}">`).join('');
   $('bk').value=JSON.stringify({events:S.events,links:S.links,wlink:S.wlink});
 }
 
 function fkeys(){
   const k=[];
-  if(S.sports.includes('nba'))S.nbaTeams.slice().sort().forEach(t=>k.push(['NBA:'+t,tname(t),NBA[t]?NBA[t][3]:col('NBA')]));
+  for(const sp of TSK)if(S.sports.includes(sp)){const{T,name}=TS[sp];S.teams[sp].slice().sort().forEach(t=>k.push([name+':'+t,(TS[sp].pre||'')+(T[t]?T[t][1]:t),T[t]?T[t][3]:col(name)]))}
+  if(S.sports.includes('soccer'))S.soc.leagues.forEach(l=>k.push(['SOC:'+l,SOC[l].name,SOC[l].c]));
+  if(S.sports.includes('tennis'))k.push(['Tennis','Tennis',col('Tennis')]);
   if(S.sports.includes('ufc'))k.push(['UFC','UFC',col('UFC')]);
   if(S.sports.includes('racing'))fol().forEach(s=>k.push([s,s,col(s)]));
   return k;
@@ -725,20 +747,23 @@ let obSel=new Set();
 const uname=()=>(S.user&&S.user.name)||'';
 function openOb(){
   $('obName').value=uname();
-  obSel=new Set(fol());sportSel=new Set(S.sports);nbaSel=new Set(S.nbaTeams);
+  obSel=new Set(fol());sportSel=new Set(S.sports);for(const k of TSK)teamSel[k]=new Set(S.teams[k]);lgSel=new Set(S.soc.leagues);stSel={};for(const l in SOC)stSel[l]=new Set(S.soc.teams[l]||[]);
   $('obX').hidden=!S.onboarded;
   obStep(0);$('ob').hidden=false;document.body.style.overflow='hidden';
   $('ob1n').disabled=!$('obName').value.trim();$('obName').focus();
 }
-let sportSel=new Set(),nbaSel=new Set(),obIdx=0;
-const obSteps=()=>['ob1','obS',...(sportSel.has('nba')?['obN']:[]),...(sportSel.has('racing')?['ob2']:[])];
+let sportSel=new Set(),obIdx=0,teamSel={},lgSel=new Set(),stSel={},curT='nba';
+const obSteps=()=>['ob1','obS',...TSK.filter(k=>sportSel.has(k)).map(k=>'obT:'+k),...(sportSel.has('soccer')?['obL','obM']:[]),...(sportSel.has('racing')?['ob2']:[])];
 function obStep(i){
   const st=obSteps();obIdx=Math.max(0,Math.min(i,st.length-1));
-  ['ob1','obS','obN','ob2'].forEach(id=>$(id).hidden=id!==st[obIdx]);
+  const[cur,arg]=st[obIdx].split(':');
+  ['ob1','obS','obTm','obL','obM','ob2'].forEach(id=>$(id).hidden=id!==(cur==='obT'?'obTm':cur));
   obLabels();
   const nm=$('obName').value.trim();
   if(st[obIdx]==='obS'){$('obST').textContent=`What do you want on your calendar, ${nm}?`;renderSportsGrid()}
-  if(st[obIdx]==='obN'){$('obNT').textContent=`Which NBA teams do you follow, ${nm}?`;renderNbaGrid()}
+  if(cur==='obT'){curT=arg;$('obTT').textContent=`Which ${TS[arg].name} teams do you follow, ${nm}?`;renderTeamStep()}
+  if(cur==='obL'){$('obLT').textContent=`Which soccer leagues do you follow, ${nm}?`;renderLgStep()}
+  if(cur==='obM'){$('obMT').textContent=`Any favorite teams, ${nm}?`;renderMStep()}
   if(st[obIdx]==='ob2'){$('ob2T').textContent=`Which racing series do you follow, ${nm}?`;renderObGrid()}
   $('ob').scrollTo(0,0);
 }
@@ -751,22 +776,38 @@ function renderSportsGrid(){
   $('obSGrid').innerHTML=SORDER.map(k=>{const s=SPORTS[k];return `<button class="obsc" style="--c:${s.c}" data-osp="${k}" aria-pressed="${sportSel.has(k)}">${ph()}<span class="ck">✓</span><span class="nm">${esc(s.name)}</span><span class="ds">${esc(s.desc)}</span><span class="tag">${esc(s.tag)}</span></button>`}).join('');
   $('obSn').disabled=!sportSel.size;obLabels();
 }
-const nbaGrid=(set,attr)=>['East','West'].map(cf=>`<h3 class="conf">${cf}ern Conference</h3><div class="nbag">${Object.entries(NBA).filter(([,v])=>v[2]===cf).sort((a,b)=>(a[1][0]+a[1][1]).localeCompare(b[1][0]+b[1][1])).map(([a,v])=>`<button class="obsc" style="--c:${v[3]}" ${attr}="${a}" aria-pressed="${set.has(a)}">${ph('',a)}<span class="ck">✓</span><span class="nm">${esc(v[0]+' '+v[1])}</span></button>`).join('')}</div>`).join('');
+const teamGrid=(sp,set,attr)=>TS[sp].g.map(([g,gl])=>`<h3 class="conf">${gl}</h3><div class="nbag">${Object.entries(TS[sp].T).filter(([,v])=>v[2]===g).sort((a,b)=>(a[1][0]+a[1][1]).localeCompare(b[1][0]+b[1][1])).map(([a,v])=>`<button class="obsc" style="--c:${v[3]}" ${attr}="${a}" aria-pressed="${set.has(a)}">${ph('',a)}<span class="ck">✓</span><span class="nm">${esc(v[0]+' '+v[1])}</span></button>`).join('')}</div>`).join('');
+const ab=n=>{const w=n.replace(/^(FC|AC|AS|SS|SSC|RC|RB|1\. FC|SC|SV|TSG|US|OGC|AZ|NEC|PSV) /,'').split(/[\s/-]+/).map(x=>x.replace(/[^A-Za-zÀ-ÿ]/g,'')).filter(Boolean);return(w.length>1?w[0][0]+w[w.length-1].slice(0,2):w[0]||n).slice(0,3).toUpperCase()};
+const lgCard=(l,set,attr)=>{const L=SOC[l];return `<button class="obsc" style="--c:${L.c}" ${attr}="${l}" aria-pressed="${set.has(l)}">${ph('Logo coming soon')}<span class="ck">✓</span><span class="nm">${esc(L.name)}</span><span class="ds">${esc(L.desc)}</span></button>`};
+const socTeamGrid=(lgs,sets,attr)=>lgs.map(l=>`<h3 class="conf">${esc(SOC[l].name)}${sets[l]&&sets[l].size?` · ${sets[l].size} picked`:' · every match'}</h3><div class="nbag">${SOC[l].t.map(t=>`<button class="obsc" style="--c:${SOC[l].c}" ${attr}="${l}|${esc(t)}" aria-pressed="${!!(sets[l]&&sets[l].has(t))}">${ph('',ab(t))}<span class="ck">✓</span><span class="nm">${esc(t)}</span></button>`).join('')}</div>`).join('');
+function renderTeamStep(){const s=teamSel[curT];$('obTGrid').innerHTML=teamGrid(curT,s,'data-ot');$('obTn').disabled=!s.size;$('obTAll').textContent=s.size===Object.keys(TS[curT].T).length?'Clear all':'Select all';obLabels()}
+function renderLgStep(){$('obLGrid').innerHTML=Object.keys(SOC).map(l=>lgCard(l,lgSel,'data-olg')).join('');$('obLn').disabled=!lgSel.size;$('obLAll').textContent=lgSel.size===Object.keys(SOC).length?'Clear all':'Select all';obLabels()}
+function renderMStep(){$('obMGrid').innerHTML=socTeamGrid(Object.keys(SOC).filter(l=>lgSel.has(l)),stSel,'data-om');obLabels()}
 let pickSel=new Set();
-function openPick(){pickSel=new Set(S.sports.includes('nba')?S.nbaTeams:[]);renderPick();$('pick').hidden=false;document.body.style.overflow='hidden'}
-function renderPick(){$('pickGrid').innerHTML=nbaGrid(pickSel,'data-pnba');$('pickSave').disabled=!pickSel.size&&!S.sports.includes('nba');$('pickAll').textContent=pickSel.size===30?'Clear all':'Select all';$('pickSave').textContent=pickSel.size?`Save ${pickSel.size} team${pickSel.size===1?'':'s'}`:'Remove NBA'}
+let pickSp='nba',pickLg=new Set(),pickST={};
+function openPick(sp){pickSp=sp||'nba';
+  if(pickSp==='soccer'){pickLg=new Set(S.sports.includes('soccer')?S.soc.leagues:[]);pickST={};for(const l in SOC)pickST[l]=new Set(S.soc.teams[l]||[])}
+  else pickSel=new Set(S.sports.includes(pickSp)?S.teams[pickSp]:[]);
+  renderPick();$('pick').hidden=false;document.body.style.overflow='hidden'}
+function renderPick(){
+  const soc=pickSp==='soccer',on=S.sports.includes(pickSp);
+  $('pickT').textContent=soc?'Choose your soccer leagues and teams':`Choose your ${TS[pickSp].name} teams`;
+  $('pickSub').textContent=soc?'Pick leagues, then optionally your teams. A league with no teams picked shows every match.':"Only your teams' games go on the calendar.";
+  $('pickAll').hidden=soc;$('pickLg').hidden=!soc;
+  if(soc){$('pickLg').innerHTML=Object.keys(SOC).map(l=>`<button class="fchip${pickLg.has(l)?'':' off'}" style="--c:${SOC[l].c}" data-plg="${l}" aria-pressed="${pickLg.has(l)}">${esc(SOC[l].name)}</button>`).join('');
+    $('pickGrid').innerHTML=socTeamGrid(Object.keys(SOC).filter(l=>pickLg.has(l)),pickST,'data-pst')||'<p class="ratel">Pick at least one league above.</p>';
+    $('pickSave').disabled=!pickLg.size&&!on;$('pickSave').textContent=pickLg.size?`Save ${pickLg.size} league${pickLg.size===1?'':'s'}`:'Remove soccer';return}
+  const n=Object.keys(TS[pickSp].T).length;
+  $('pickGrid').innerHTML=teamGrid(pickSp,pickSel,'data-pt');$('pickSave').disabled=!pickSel.size&&!on;$('pickAll').textContent=pickSel.size===n?'Clear all':'Select all';$('pickSave').textContent=pickSel.size?`Save ${pickSel.size} team${pickSel.size===1?'':'s'}`:`Remove ${TS[pickSp].name}`}
 function closePick(){$('pick').hidden=true;document.body.style.overflow=''}
 function savePick(){
-  S.nbaTeams=[...pickSel];
-  if(pickSel.size){if(!S.sports.includes('nba'))S.sports.push('nba')}else S.sports=S.sports.filter(x=>x!=='nba');
-  S.hidden=S.hidden.filter(k=>!k.startsWith('NBA:')||pickSel.has(k.slice(4)));
-  save();closePick();render();toast(pickSel.size?'NBA teams saved':'NBA removed from your calendar');$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);
+  const sp=pickSp,soc=sp==='soccer',any=soc?pickLg.size:pickSel.size,nm=soc?'Soccer':TS[sp].name;
+  if(soc){S.soc={leagues:Object.keys(SOC).filter(l=>pickLg.has(l)),teams:{}};for(const l of S.soc.leagues)if(pickST[l].size)S.soc.teams[l]=[...pickST[l]];S.hidden=S.hidden.filter(k=>!k.startsWith('SOC:')||pickLg.has(k.slice(4)))}
+  else{S.teams[sp]=[...pickSel];S.hidden=S.hidden.filter(k=>!k.startsWith(nm+':')||pickSel.has(k.slice(nm.length+1)))}
+  if(any){if(!S.sports.includes(sp))S.sports.push(sp)}else S.sports=S.sports.filter(x=>x!==sp);
+  save();closePick();render();toast(any?`${nm} picks saved`:`${nm} removed from your calendar`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);
 }
-function renderNbaGrid(){
-  $('obNGrid').innerHTML=nbaGrid(nbaSel,'data-onba');
-  $('obNn').disabled=!nbaSel.size;
-  $('obNAll').textContent=nbaSel.size===30?'Clear all':'Select all';
-}
+
 // Original illustrations for the welcome screen (no logos): scene + vehicle per series.
 const DESC={
 'Formula 1':'The top tier of single-seater racing. Grand Prix weekends on road courses and street circuits around the world.',
@@ -798,10 +839,14 @@ const pic=s=>PHOTO[s]?`<img src="img/${PHOTO[s]}.jpg" alt="${esc(s)} race photo"
 // ---- Sports beyond racing
 const SPORTS={
 nba:{name:'NBA',c:'#1d428a',desc:"Pick your teams and get every game, tip-off time and where it's on.",tag:'You choose your teams next'},
+nfl:{name:'NFL',c:'#2a5bd7',desc:'Pick your teams and get every game, kickoff time and channel, plus the playoffs and Super Bowl.',tag:'You choose your teams next'},
+mlb:{name:'MLB',c:'#0f8a5f',desc:'Pick your teams for the 2027 season, from Opening Day to the All-Star Game.',tag:'You choose your teams next'},
+soccer:{name:'Soccer',c:'#7b3fe4',desc:'Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Champions League and Europa League.',tag:'You choose leagues, then teams'},
+tennis:{name:'Tennis',c:'#b8c41a',desc:'The four Grand Slams, every ATP Masters 1000 and WTA 1000, and the season-ending Finals.',tag:'No picks needed: every event is added'},
 ufc:{name:'UFC',c:'#d20a0a',desc:'Every numbered event and Fight Night, with start times and where to watch.',tag:'No picks needed: every card is added'},
 racing:{name:'Racing',c:'#e10600',desc:'Formula 1, NASCAR, MotoGP, IndyCar and 6 more series, with sessions and standings.',tag:'You choose your series next'}
 };
-const SORDER=['nba','ufc','racing'];
+const SORDER=['nba','nfl','mlb','soccer','tennis','ufc','racing'];
 // NBA teams: abbreviation -> [city, nickname, conference, color]
 const NBA={ATL:['Atlanta','Hawks','East','#e03a3e'],BOS:['Boston','Celtics','East','#007a33'],BKN:['Brooklyn','Nets','East','#555555'],CHA:['Charlotte','Hornets','East','#1d1160'],CHI:['Chicago','Bulls','East','#ce1141'],CLE:['Cleveland','Cavaliers','East','#860038'],DAL:['Dallas','Mavericks','West','#00538c'],DEN:['Denver','Nuggets','West','#0e2240'],DET:['Detroit','Pistons','East','#c8102e'],GSW:['Golden State','Warriors','West','#1d428a'],HOU:['Houston','Rockets','West','#ce1141'],IND:['Indiana','Pacers','East','#002d62'],LAC:['LA','Clippers','West','#c8102e'],LAL:['Los Angeles','Lakers','West','#552583'],MEM:['Memphis','Grizzlies','West','#5d76a9'],MIA:['Miami','Heat','East','#98002e'],MIL:['Milwaukee','Bucks','East','#00471b'],MIN:['Minnesota','Timberwolves','West','#236192'],NOP:['New Orleans','Pelicans','West','#0c2340'],NYK:['New York','Knicks','East','#f58426'],OKC:['Oklahoma City','Thunder','West','#007ac1'],ORL:['Orlando','Magic','East','#0077c0'],PHI:['Philadelphia','76ers','East','#006bb6'],PHX:['Phoenix','Suns','West','#e56020'],POR:['Portland','Trail Blazers','West','#e03a3e'],SAC:['Sacramento','Kings','West','#5a2d81'],SAS:['San Antonio','Spurs','West','#6b6f72'],TOR:['Toronto','Raptors','East','#ce1141'],UTA:['Utah','Jazz','West','#002b5c'],WAS:['Washington','Wizards','East','#002b5c']};
 const tname=a=>NBA[a]?NBA[a][1]:a;
@@ -967,11 +1012,1351 @@ const UFC_EVENTS=[
 ['2027-02-20','UFC 337 (main event TBA)','Kia Center, Orlando',[['Prelims',''],['Main card','']]],
 ['2027-02-27','UFC Fight Night (main event TBA)','Meta APEX, Las Vegas',[['Prelims',''],['Main card','20:00']]]
 ];
+// ---- NFL, MLB, soccer and tennis
+// NFL teams: code -> [city, nickname, conference, color]
+const NFL={ARI:['Arizona','Cardinals','NFC','#97233f'],ATL:['Atlanta','Falcons','NFC','#a71930'],BAL:['Baltimore','Ravens','AFC','#5b3fa8'],BUF:['Buffalo','Bills','AFC','#00338d'],CAR:['Carolina','Panthers','NFC','#0085ca'],CHI:['Chicago','Bears','NFC','#c83803'],CIN:['Cincinnati','Bengals','AFC','#fb4f14'],CLE:['Cleveland','Browns','AFC','#ff3c00'],DAL:['Dallas','Cowboys','NFC','#003594'],DEN:['Denver','Broncos','AFC','#fb4f14'],DET:['Detroit','Lions','NFC','#0076b6'],GB:['Green Bay','Packers','NFC','#203731'],HOU:['Houston','Texans','AFC','#a71930'],IND:['Indianapolis','Colts','AFC','#002c5f'],JAX:['Jacksonville','Jaguars','AFC','#006778'],KC:['Kansas City','Chiefs','AFC','#e31837'],LA:['Los Angeles','Rams','NFC','#003594'],LAC:['Los Angeles','Chargers','AFC','#0080c6'],LV:['Las Vegas','Raiders','AFC','#a5acaf'],MIA:['Miami','Dolphins','AFC','#008e97'],MIN:['Minnesota','Vikings','NFC','#4f2683'],NE:['New England','Patriots','AFC','#c60c30'],NO:['New Orleans','Saints','NFC','#d3bc8d'],NYG:['New York','Giants','NFC','#0b2265'],NYJ:['New York','Jets','AFC','#125740'],PHI:['Philadelphia','Eagles','NFC','#004c54'],PIT:['Pittsburgh','Steelers','AFC','#ffb612'],SEA:['Seattle','Seahawks','NFC','#69be28'],SF:['San Francisco','49ers','NFC','#aa0000'],TB:['Tampa Bay','Buccaneers','NFC','#d50a0a'],TEN:['Tennessee','Titans','AFC','#4b92db'],WAS:['Washington','Commanders','NFC','#5a1414']};
+const MLB={ARI:['Arizona','Diamondbacks','NL','#a71930'],ATH:['Sacramento','Athletics','AL','#006b54'],ATL:['Atlanta','Braves','NL','#ce1141'],BAL:['Baltimore','Orioles','AL','#df4601'],BOS:['Boston','Red Sox','AL','#bd3039'],CHC:['Chicago','Cubs','NL','#0e3386'],CWS:['Chicago','White Sox','AL','#8a8d8f'],CIN:['Cincinnati','Reds','NL','#c6011f'],CLE:['Cleveland','Guardians','AL','#e50022'],COL:['Colorado','Rockies','NL','#33006f'],DET:['Detroit','Tigers','AL','#0c2340'],HOU:['Houston','Astros','AL','#eb6e1f'],KC:['Kansas City','Royals','AL','#004687'],LAA:['Los Angeles','Angels','AL','#ba0021'],LAD:['Los Angeles','Dodgers','NL','#005a9c'],MIA:['Miami','Marlins','NL','#00a3e0'],MIL:['Milwaukee','Brewers','NL','#ffc52f'],MIN:['Minnesota','Twins','AL','#002b5c'],NYM:['New York','Mets','NL','#ff5910'],NYY:['New York','Yankees','AL','#0c2340'],PHI:['Philadelphia','Phillies','NL','#e81828'],PIT:['Pittsburgh','Pirates','NL','#fdb827'],SD:['San Diego','Padres','NL','#ffc425'],SF:['San Francisco','Giants','NL','#fd5a1e'],SEA:['Seattle','Mariners','AL','#005c5c'],STL:['St. Louis','Cardinals','NL','#c41e3a'],TB:['Tampa Bay','Rays','AL','#8fbce6'],TEX:['Texas','Rangers','AL','#003278'],TOR:['Toronto','Blue Jays','AL','#134a8e'],WSH:['Washington','Nationals','NL','#ab0003']};
+// Sports where you pick teams
+const TS={
+nba:{name:'NBA',T:NBA,g:[['East','Eastern Conference'],['West','Western Conference']],u:'https://www.nba.com',su:'https://www.nba.com/schedule',gm:'games'},
+nfl:{name:'NFL',T:NFL,g:[['AFC','AFC'],['NFC','NFC']],u:'https://www.nfl.com',su:'https://www.nfl.com/schedules/',gm:'games'},
+mlb:{name:'MLB',T:MLB,g:[['AL','American League'],['NL','National League']],u:'https://www.mlb.com',su:'https://www.mlb.com/schedule',gm:'games'}
+};
+const TSK=Object.keys(TS);
+// Soccer leagues. Times in the data are already converted to ET.
+const SOC={
+epl:{name:'Premier League',c:'#9b4dff',desc:'England. 20 clubs, 380 matches, August to May.',watch:'Peacock',u:'https://www.premierleague.com'},
+laliga:{name:'La Liga',c:'#ff4b44',desc:'Spain. Real Madrid, Barcelona, Atlético and 17 more.',watch:'ESPN+',u:'https://www.laliga.com'},
+seriea:{name:'Serie A',c:'#1f9be0',desc:'Italy. Inter, Milan, Juventus, Napoli and the rest.',watch:'Paramount+',u:'https://www.legaseriea.it'},
+bund:{name:'Bundesliga',c:'#e8202a',desc:'Germany. 18 clubs, from Bayern Munich to Dortmund.',watch:'Fandango / USA Network',u:'https://www.bundesliga.com'},
+ligue1:{name:'Ligue 1',c:'#5b8cff',desc:'France. Paris Saint-Germain, Marseille, Lyon and more.',watch:'beIN SPORTS',u:'https://www.ligue1.com'},
+ucl:{name:'Champions League',c:'#3f7bff',desc:"Europe's top club competition. League phase finishes in January.",watch:'Paramount+',u:'https://www.uefa.com/uefachampionsleague/'},
+uel:{name:'Europa League',c:'#ff7a1a',desc:"Europe's second club competition, Thursdays. Final in Frankfurt.",watch:'Paramount+',u:'https://www.uefa.com/uefaeuropaleague/'}
+};
+// Soccer fixtures (times in ET). League matches from openfootball (football.json, 2026-27), UEFA league phase from uefa.com. [teams], "date|ET time|home#|away#"
+const SOC_DATA={
+epl:{t:["Arsenal", "Aston Villa", "Bournemouth", "Brentford", "Brighton", "Chelsea", "Coventry", "Crystal Palace", "Everton", "Fulham", "Hull City", "Ipswich", "Leeds", "Liverpool", "Man City", "Man United", "Newcastle", "Nott'm Forest", "Sunderland", "Tottenham"],m:`2026-12-12|10:00|18|17
+2026-12-12|10:00|7|15
+2026-12-12|10:00|10|19
+2026-12-12|10:00|4|8
+2026-12-12|10:00|11|16
+2026-12-12|10:00|6|1
+2026-12-12|10:00|0|2
+2026-12-12|10:00|14|5
+2026-12-12|10:00|13|12
+2026-12-12|10:00|9|3
+2026-12-19|10:00|12|9
+2026-12-19|10:00|4|11
+2026-12-19|10:00|17|8
+2026-12-19|10:00|3|16
+2026-12-19|10:00|14|10
+2026-12-19|10:00|18|7
+2026-12-19|10:00|2|6
+2026-12-19|10:00|0|15
+2026-12-19|10:00|13|19
+2026-12-19|10:00|5|1
+2026-12-26|07:30|1|12
+2026-12-26|10:00|8|18
+2026-12-26|10:00|9|4
+2026-12-26|10:00|19|2
+2026-12-26|10:00|11|3
+2026-12-26|12:30|10|13
+2026-12-26|15:00|16|14
+2026-12-27|09:00|6|5
+2026-12-27|11:30|15|17
+2026-12-27|14:00|7|0
+2026-12-29|14:30|10|12
+2026-12-29|14:30|19|4
+2026-12-29|15:15|8|14
+2026-12-30|14:30|9|0
+2026-12-30|14:30|6|3
+2026-12-30|14:30|16|17
+2026-12-30|14:30|15|18
+2026-12-30|14:30|7|2
+2026-12-30|15:15|1|13
+2026-12-30|15:15|11|5
+2027-01-01|15:00|12|8
+2027-01-02|07:30|4|15
+2027-01-02|10:00|3|7
+2027-01-02|10:00|0|11
+2027-01-02|10:00|18|10
+2027-01-02|10:00|13|6
+2027-01-02|10:00|17|9
+2027-01-02|12:30|2|1
+2027-01-03|09:00|5|16
+2027-01-03|11:30|14|19
+2027-01-05|14:30|0|3
+2027-01-05|14:30|4|2
+2027-01-05|14:30|17|10
+2027-01-05|14:30|8|1
+2027-01-05|15:15|18|13
+2027-01-06|14:30|9|19
+2027-01-06|14:30|7|5
+2027-01-06|14:30|11|6
+2027-01-06|15:15|12|14
+2027-01-07|15:00|15|16
+2027-01-16|10:00|2|11
+2027-01-16|10:00|14|17
+2027-01-16|10:00|5|18
+2027-01-16|10:00|3|4
+2027-01-16|10:00|1|15
+2027-01-16|10:00|19|12
+2027-01-16|10:00|6|8
+2027-01-16|10:00|13|7
+2027-01-16|10:00|10|0
+2027-01-16|10:00|16|9
+2027-01-23|10:00|11|10
+2027-01-23|10:00|8|3
+2027-01-23|10:00|18|6
+2027-01-23|10:00|17|2
+2027-01-23|10:00|0|16
+2027-01-23|10:00|12|5
+2027-01-23|10:00|9|1
+2027-01-23|10:00|15|13
+2027-01-23|10:00|4|14
+2027-01-23|10:00|7|19
+2027-01-30|10:00|19|18
+2027-01-30|10:00|3|15
+2027-01-30|10:00|16|4
+2027-01-30|10:00|10|7
+2027-01-30|10:00|6|12
+2027-01-30|10:00|2|9
+2027-01-30|10:00|5|17
+2027-01-30|10:00|13|8
+2027-01-30|10:00|14|0
+2027-01-30|10:00|1|11
+2027-02-06|10:00|0|13
+2027-02-06|10:00|4|10
+2027-02-06|10:00|18|1
+2027-02-06|10:00|7|6
+2027-02-06|10:00|11|19
+2027-02-06|10:00|8|16
+2027-02-06|10:00|9|14
+2027-02-06|10:00|12|2
+2027-02-06|10:00|15|5
+2027-02-06|10:00|17|3
+2027-02-10|15:00|8|12
+2027-02-10|15:00|6|13
+2027-02-10|15:00|10|18
+2027-02-10|15:00|1|2
+2027-02-10|15:00|7|3
+2027-02-10|15:00|16|5
+2027-02-10|15:00|9|17
+2027-02-10|15:00|19|14
+2027-02-10|15:00|15|4
+2027-02-10|15:00|11|0
+2027-02-20|10:00|14|16
+2027-02-20|10:00|2|7
+2027-02-20|10:00|3|6
+2027-02-20|10:00|5|11
+2027-02-20|10:00|13|10
+2027-02-20|10:00|0|9
+2027-02-20|10:00|17|15
+2027-02-20|10:00|4|19
+2027-02-20|10:00|18|8
+2027-02-20|10:00|12|1
+2027-02-27|10:00|7|18
+2027-02-27|10:00|15|0
+2027-02-27|10:00|11|4
+2027-02-27|10:00|6|2
+2027-02-27|10:00|8|17
+2027-02-27|10:00|9|12
+2027-02-27|10:00|1|5
+2027-02-27|10:00|19|13
+2027-02-27|10:00|16|3
+2027-02-27|10:00|10|14
+2027-03-03|15:00|17|16
+2027-03-03|15:00|2|19
+2027-03-03|15:00|14|8
+2027-03-03|15:00|0|7
+2027-03-03|15:00|12|10
+2027-03-03|15:00|18|15
+2027-03-03|15:00|13|1
+2027-03-03|15:00|4|9
+2027-03-03|15:00|3|11
+2027-03-03|15:00|5|6
+2027-03-13|10:00|12|4
+2027-03-13|10:00|19|17
+2027-03-13|10:00|7|9
+2027-03-13|10:00|13|11
+2027-03-13|10:00|6|14
+2027-03-13|10:00|2|16
+2027-03-13|10:00|5|0
+2027-03-13|10:00|1|10
+2027-03-13|10:00|15|8
+2027-03-13|10:00|18|3
+2027-03-20|11:00|3|2
+2027-03-20|11:00|4|6
+2027-03-20|11:00|14|15
+2027-03-20|11:00|11|7
+2027-03-20|11:00|0|18
+2027-03-20|11:00|9|13
+2027-03-20|11:00|10|5
+2027-03-20|11:00|17|1
+2027-03-20|11:00|8|19
+2027-03-20|11:00|16|12
+2027-04-10|10:00|18|11
+2027-04-10|10:00|12|17
+2027-04-10|10:00|15|10
+2027-04-10|10:00|5|9
+2027-04-10|10:00|13|16
+2027-04-10|10:00|6|0
+2027-04-10|10:00|2|14
+2027-04-10|10:00|7|8
+2027-04-10|10:00|19|3
+2027-04-10|10:00|1|4
+2027-04-17|10:00|4|5
+2027-04-17|10:00|9|18
+2027-04-17|10:00|3|12
+2027-04-17|10:00|17|13
+2027-04-17|10:00|10|6
+2027-04-17|10:00|0|1
+2027-04-17|10:00|11|15
+2027-04-17|10:00|14|7
+2027-04-17|10:00|16|19
+2027-04-17|10:00|8|2
+2027-04-24|10:00|5|14
+2027-04-24|10:00|2|0
+2027-04-24|10:00|19|10
+2027-04-24|10:00|15|7
+2027-04-24|10:00|8|4
+2027-04-24|10:00|17|18
+2027-04-24|10:00|16|11
+2027-04-24|10:00|1|6
+2027-04-24|10:00|3|9
+2027-04-24|10:00|12|13
+2027-05-01|10:00|18|16
+2027-05-01|10:00|4|17
+2027-05-01|10:00|6|15
+2027-05-01|10:00|10|2
+2027-05-01|10:00|14|3
+2027-05-01|10:00|9|8
+2027-05-01|10:00|13|5
+2027-05-01|10:00|0|19
+2027-05-01|10:00|7|1
+2027-05-01|10:00|11|12
+2027-05-08|10:00|14|13
+2027-05-08|10:00|12|0
+2027-05-08|10:00|9|11
+2027-05-08|10:00|17|7
+2027-05-08|10:00|3|1
+2027-05-08|10:00|16|6
+2027-05-08|10:00|4|18
+2027-05-08|10:00|19|5
+2027-05-08|10:00|8|10
+2027-05-08|10:00|2|15
+2027-05-15|10:00|10|9
+2027-05-15|10:00|15|12
+2027-05-15|10:00|7|4
+2027-05-15|10:00|1|16
+2027-05-15|10:00|5|8
+2027-05-15|10:00|6|19
+2027-05-15|10:00|18|2
+2027-05-15|10:00|13|3
+2027-05-15|10:00|11|14
+2027-05-15|10:00|0|17
+2027-05-23|10:00|3|10
+2027-05-23|10:00|16|7
+2027-05-23|10:00|19|15
+2027-05-23|10:00|12|18
+2027-05-23|10:00|4|13
+2027-05-23|10:00|17|11
+2027-05-23|10:00|2|5
+2027-05-23|10:00|9|6
+2027-05-23|10:00|8|0
+2027-05-23|10:00|14|1
+2027-05-30|11:00|11|8
+2027-05-30|11:00|0|4
+2027-05-30|11:00|13|2
+2027-05-30|11:00|6|17
+2027-05-30|11:00|1|19
+2027-05-30|11:00|10|16
+2027-05-30|11:00|15|9
+2027-05-30|11:00|18|14
+2027-05-30|11:00|5|3
+2027-05-30|11:00|7|12`},
+laliga:{t:["Alavés", "Athletic Club", "Atlético Madrid", "Barcelona", "Celta Vigo", "Deportivo", "Elche", "Espanyol", "Getafe", "Levante", "Málaga", "Osasuna", "Racing Santander", "Rayo Vallecano", "Real Betis", "Real Madrid", "Real Sociedad", "Sevilla", "Valencia", "Villarreal"],m:`2026-12-13||7|4
+2026-12-13||10|3
+2026-12-13||15|11
+2026-12-13||5|1
+2026-12-13||9|0
+2026-12-13||6|17
+2026-12-13||19|13
+2026-12-13||14|12
+2026-12-13||16|8
+2026-12-13||2|18
+2026-12-20||1|14
+2026-12-20||8|9
+2026-12-20||0|6
+2026-12-20||18|7
+2026-12-20||11|19
+2026-12-20||3|16
+2026-12-20||4|2
+2026-12-20||13|10
+2026-12-20||5|15
+2026-12-20||17|12
+2027-01-03||15|8
+2027-01-03||16|11
+2027-01-03||9|18
+2027-01-03||12|1
+2027-01-03||10|6
+2027-01-03||14|0
+2027-01-03||4|5
+2027-01-03||7|3
+2027-01-03||19|17
+2027-01-03||13|2
+2027-01-10||1|19
+2027-01-10||6|8
+2027-01-10||15|9
+2027-01-10||11|3
+2027-01-10||5|13
+2027-01-10||2|12
+2027-01-10||0|16
+2027-01-10||17|4
+2027-01-10||7|14
+2027-01-10||18|10
+2027-01-17||10|15
+2027-01-17||3|6
+2027-01-17||19|0
+2027-01-17||12|11
+2027-01-17||9|7
+2027-01-17||4|18
+2027-01-17||8|1
+2027-01-17||13|17
+2027-01-17||14|5
+2027-01-17||2|16
+2027-01-24||15|14
+2027-01-24||8|11
+2027-01-24||18|17
+2027-01-24||6|13
+2027-01-24||0|3
+2027-01-24||16|10
+2027-01-24||12|4
+2027-01-24||1|9
+2027-01-24||7|19
+2027-01-24||5|2
+2027-01-31||14|6
+2027-01-31||13|15
+2027-01-31||2|7
+2027-01-31||4|8
+2027-01-31||19|12
+2027-01-31||9|16
+2027-01-31||3|18
+2027-01-31||17|1
+2027-01-31||11|5
+2027-01-31||10|0
+2027-02-07||1|11
+2027-02-07||0|4
+2027-02-07||14|17
+2027-02-07||6|9
+2027-02-07||7|13
+2027-02-07||8|19
+2027-02-07||5|10
+2027-02-07||16|15
+2027-02-07||18|12
+2027-02-07||3|2
+2027-02-14||17|7
+2027-02-14||11|2
+2027-02-14||4|13
+2027-02-14||19|3
+2027-02-14||16|14
+2027-02-14||6|5
+2027-02-14||18|0
+2027-02-14||9|10
+2027-02-14||12|8
+2027-02-14||15|1
+2027-02-21||0|12
+2027-02-21||10|14
+2027-02-21||19|18
+2027-02-21||3|9
+2027-02-21||1|4
+2027-02-21||7|11
+2027-02-21||17|15
+2027-02-21||2|6
+2027-02-21||5|16
+2027-02-21||13|8
+2027-02-28||4|7
+2027-02-28||9|5
+2027-02-28||10|2
+2027-02-28||11|17
+2027-02-28||15|18
+2027-02-28||8|0
+2027-02-28||1|3
+2027-02-28||12|13
+2027-02-28||14|19
+2027-02-28||16|6
+2027-03-07||3|14
+2027-03-07||6|10
+2027-03-07||0|1
+2027-03-07||13|11
+2027-03-07||17|16
+2027-03-07||2|4
+2027-03-07||19|15
+2027-03-07||18|9
+2027-03-07||5|8
+2027-03-07||7|12
+2027-03-14||11|4
+2027-03-14||6|19
+2027-03-14||0|17
+2027-03-14||1|18
+2027-03-14||14|9
+2027-03-14||12|2
+2027-03-14||10|13
+2027-03-14||8|16
+2027-03-14||3|5
+2027-03-14||15|7
+2027-03-21||19|10
+2027-03-21||17|6
+2027-03-21||9|11
+2027-03-21||4|15
+2027-03-21||13|3
+2027-03-21||16|0
+2027-03-21||7|1
+2027-03-21||12|14
+2027-03-21||18|5
+2027-03-21||2|8
+2027-04-04||9|13
+2027-04-04||3|17
+2027-04-04||10|11
+2027-04-04||1|12
+2027-04-04||5|19
+2027-04-04||16|18
+2027-04-04||6|0
+2027-04-04||15|2
+2027-04-04||8|7
+2027-04-04||14|4
+2027-04-11||13|16
+2027-04-11||7|10
+2027-04-11||19|1
+2027-04-11||0|14
+2027-04-11||18|8
+2027-04-11||17|5
+2027-04-11||4|6
+2027-04-11||12|3
+2027-04-11||11|15
+2027-04-11||2|9
+2027-04-18||2|17
+2027-04-18||3|7
+2027-04-18||9|19
+2027-04-18||16|12
+2027-04-18||10|18
+2027-04-18||5|4
+2027-04-18||6|11
+2027-04-18||0|13
+2027-04-18||14|1
+2027-04-18||8|15
+2027-04-21||8|14
+2027-04-21||18|13
+2027-04-21||4|3
+2027-04-21||11|0
+2027-04-21||15|6
+2027-04-21||1|5
+2027-04-21||12|10
+2027-04-21||19|2
+2027-04-21||17|9
+2027-04-21||7|16
+2027-05-02||5|12
+2027-05-02||4|17
+2027-05-02||16|1
+2027-05-02||3|11
+2027-05-02||13|19
+2027-05-02||10|8
+2027-05-02||14|18
+2027-05-02||6|7
+2027-05-02||9|15
+2027-05-02||2|0
+2027-05-09||18|2
+2027-05-09||11|16
+2027-05-09||0|9
+2027-05-09||1|10
+2027-05-09||12|17
+2027-05-09||13|5
+2027-05-09||14|7
+2027-05-09||15|3
+2027-05-09||8|6
+2027-05-09||19|4
+2027-05-16||2|13
+2027-05-16||17|19
+2027-05-16||16|3
+2027-05-16||6|1
+2027-05-16||10|4
+2027-05-16||5|0
+2027-05-16||9|8
+2027-05-16||7|18
+2027-05-16||15|12
+2027-05-16||11|14
+2027-05-23||2|1
+2027-05-23||0|15
+2027-05-23||17|8
+2027-05-23||19|11
+2027-05-23||12|9
+2027-05-23||5|7
+2027-05-23||13|14
+2027-05-23||3|10
+2027-05-23||18|6
+2027-05-23||4|16
+2027-05-30||9|4
+2027-05-30||15|5
+2027-05-30||14|2
+2027-05-30||16|19
+2027-05-30||10|17
+2027-05-30||6|12
+2027-05-30||1|13
+2027-05-30||7|0
+2027-05-30||8|3
+2027-05-30||11|18`},
+seriea:{t:["AC Milan", "Atalanta", "Bologna", "Cagliari", "Como", "Fiorentina", "Frosinone", "Genoa", "Inter", "Juventus", "Lazio", "Lecce", "Monza", "Napoli", "Parma", "Roma", "Sassuolo", "Torino", "Udinese", "Venezia"],m:`2026-12-13||13|0
+2026-12-13||4|2
+2026-12-13||18|6
+2026-12-13||11|16
+2026-12-13||14|5
+2026-12-13||3|19
+2026-12-13||8|17
+2026-12-13||9|12
+2026-12-13||1|7
+2026-12-13||10|15
+2026-12-20||0|4
+2026-12-20||16|14
+2026-12-20||15|9
+2026-12-20||6|10
+2026-12-20||1|13
+2026-12-20||5|2
+2026-12-20||7|18
+2026-12-20||11|8
+2026-12-20||17|3
+2026-12-20||19|12
+2027-01-03||18|1
+2027-01-03||4|11
+2027-01-03||15|6
+2027-01-03||14|13
+2027-01-03||3|7
+2027-01-03||17|19
+2027-01-03||12|0
+2027-01-03||8|16
+2027-01-03||2|9
+2027-01-03||5|10
+2027-01-06||6|2
+2027-01-06||16|18
+2027-01-06||7|12
+2027-01-06||19|15
+2027-01-06||13|3
+2027-01-06||0|5
+2027-01-06||9|17
+2027-01-06||1|4
+2027-01-06||10|8
+2027-01-06||11|14
+2027-01-10||5|11
+2027-01-10||18|13
+2027-01-10||17|1
+2027-01-10||12|6
+2027-01-10||8|9
+2027-01-10||14|19
+2027-01-10||2|7
+2027-01-10||3|16
+2027-01-10||4|10
+2027-01-10||15|0
+2027-01-17||0|17
+2027-01-17||14|8
+2027-01-17||9|7
+2027-01-17||11|18
+2027-01-17||3|4
+2027-01-17||16|12
+2027-01-17||13|5
+2027-01-17||10|2
+2027-01-17||19|6
+2027-01-17||1|15
+2027-01-24||11|17
+2027-01-24||9|3
+2027-01-24||8|19
+2027-01-24||5|16
+2027-01-24||6|0
+2027-01-24||15|18
+2027-01-24||2|1
+2027-01-24||7|14
+2027-01-24||4|13
+2027-01-24||12|10
+2027-01-31||0|9
+2027-01-31||12|15
+2027-01-31||17|6
+2027-01-31||18|2
+2027-01-31||16|4
+2027-01-31||7|11
+2027-01-31||3|14
+2027-01-31||1|5
+2027-01-31||10|19
+2027-01-31||13|8
+2027-02-07||9|16
+2027-02-07||8|3
+2027-02-07||4|12
+2027-02-07||11|13
+2027-02-07||19|7
+2027-02-07||15|17
+2027-02-07||1|10
+2027-02-07||14|6
+2027-02-07||2|0
+2027-02-07||5|18
+2027-02-14||13|9
+2027-02-14||12|11
+2027-02-14||17|16
+2027-02-14||6|5
+2027-02-14||2|4
+2027-02-14||15|14
+2027-02-14||18|19
+2027-02-14||7|1
+2027-02-14||3|10
+2027-02-14||8|0
+2027-02-21||4|17
+2027-02-21||1|12
+2027-02-21||18|14
+2027-02-21||9|2
+2027-02-21||5|8
+2027-02-21||16|15
+2027-02-21||0|7
+2027-02-21||19|3
+2027-02-21||11|6
+2027-02-21||10|13
+2027-02-28||8|1
+2027-02-28||3|18
+2027-02-28||14|16
+2027-02-28||7|10
+2027-02-28||15|19
+2027-02-28||4|0
+2027-02-28||17|5
+2027-02-28||2|11
+2027-02-28||12|9
+2027-02-28||6|13
+2027-03-07||18|8
+2027-03-07||1|17
+2027-03-07||13|14
+2027-03-07||11|4
+2027-03-07||10|6
+2027-03-07||16|2
+2027-03-07||12|7
+2027-03-07||5|19
+2027-03-07||0|3
+2027-03-07||9|15
+2027-03-14||2|13
+2027-03-14||3|5
+2027-03-14||0|16
+2027-03-14||7|15
+2027-03-14||14|11
+2027-03-14||17|8
+2027-03-14||6|12
+2027-03-14||4|18
+2027-03-14||10|9
+2027-03-14||19|1
+2027-03-21||13|19
+2027-03-21||18|17
+2027-03-21||9|4
+2027-03-21||5|7
+2027-03-21||14|10
+2027-03-21||16|3
+2027-03-21||12|2
+2027-03-21||8|6
+2027-03-21||15|11
+2027-03-21||1|0
+2027-04-04||11|10
+2027-04-04||3|13
+2027-04-04||4|5
+2027-04-04||16|1
+2027-04-04||15|2
+2027-04-04||0|12
+2027-04-04||7|8
+2027-04-04||17|9
+2027-04-04||19|14
+2027-04-04||6|18
+2027-04-11||9|11
+2027-04-11||13|16
+2027-04-11||5|0
+2027-04-11||10|17
+2027-04-11||3|1
+2027-04-11||14|4
+2027-04-11||2|19
+2027-04-11||6|7
+2027-04-11||8|15
+2027-04-11||18|12
+2027-04-18||12|8
+2027-04-18||5|14
+2027-04-18||15|10
+2027-04-18||4|6
+2027-04-18||16|11
+2027-04-18||2|3
+2027-04-18||1|18
+2027-04-18||19|9
+2027-04-18||0|13
+2027-04-18||17|7
+2027-04-25||6|15
+2027-04-25||3|12
+2027-04-25||13|18
+2027-04-25||14|1
+2027-04-25||10|4
+2027-04-25||9|5
+2027-04-25||7|16
+2027-04-25||11|0
+2027-04-25||19|17
+2027-04-25||8|2
+2027-05-02||1|9
+2027-05-02||17|14
+2027-05-02||0|10
+2027-05-02||18|7
+2027-05-02||16|6
+2027-05-02||2|5
+2027-05-02||4|8
+2027-05-02||12|19
+2027-05-02||11|3
+2027-05-02||15|13
+2027-05-09||14|0
+2027-05-09||7|3
+2027-05-09||10|16
+2027-05-09||13|12
+2027-05-09||8|11
+2027-05-09||19|4
+2027-05-09||18|9
+2027-05-09||17|2
+2027-05-09||6|1
+2027-05-09||5|15
+2027-05-16||13|7
+2027-05-16||11|5
+2027-05-16||10|18
+2027-05-16||2|6
+2027-05-16||4|1
+2027-05-16||9|8
+2027-05-16||16|19
+2027-05-16||12|14
+2027-05-16||0|15
+2027-05-16||3|17
+2027-05-23||15|4
+2027-05-23||14|9
+2027-05-23||17|13
+2027-05-23||1|11
+2027-05-23||8|10
+2027-05-23||18|16
+2027-05-23||6|3
+2027-05-23||5|12
+2027-05-23||19|0
+2027-05-23||7|2
+2027-05-30||0|18
+2027-05-30||9|6
+2027-05-30||12|17
+2027-05-30||16|8
+2027-05-30||3|15
+2027-05-30||10|5
+2027-05-30||4|7
+2027-05-30||13|1
+2027-05-30||11|19
+2027-05-30||2|14`},
+bund:{t:["Augsburg", "Bayern Munich", "Borussia Dortmund", "Eintracht Frankfurt", "Elversberg", "Freiburg", "Hamburger SV", "Hoffenheim", "Köln", "Leverkusen", "M'gladbach", "Mainz", "Paderborn", "RB Leipzig", "Schalke", "Union Berlin", "VfB Stuttgart", "Werder Bremen"],m:`2026-12-12||12|4
+2026-12-12||17|9
+2026-12-12||16|15
+2026-12-12||2|0
+2026-12-12||6|14
+2026-12-12||11|5
+2026-12-12||8|13
+2026-12-12||7|1
+2026-12-12||10|3
+2026-12-19||14|10
+2026-12-19||1|17
+2026-12-19||4|6
+2026-12-19||9|3
+2026-12-19||5|16
+2026-12-19||13|2
+2026-12-19||11|8
+2026-12-19||15|7
+2026-12-19||0|12
+2027-01-09||16|0
+2027-01-09||6|9
+2027-01-09||8|5
+2027-01-09||3|14
+2027-01-09||7|4
+2027-01-09||10|1
+2027-01-09||2|11
+2027-01-09||17|15
+2027-01-09||12|13
+2027-01-13||11|7
+2027-01-13||5|6
+2027-01-13||14|17
+2027-01-13||13|16
+2027-01-13||15|12
+2027-01-13||1|9
+2027-01-13||0|10
+2027-01-13||4|3
+2027-01-13||8|2
+2027-01-16||17|4
+2027-01-16||3|1
+2027-01-16||12|8
+2027-01-16||7|13
+2027-01-16||9|14
+2027-01-16||16|11
+2027-01-16||6|0
+2027-01-16||10|15
+2027-01-16||2|5
+2027-01-23||17|5
+2027-01-23||6|2
+2027-01-23||12|11
+2027-01-23||14|0
+2027-01-23||7|8
+2027-01-23||16|1
+2027-01-23||10|13
+2027-01-23||3|15
+2027-01-23||9|4
+2027-01-30||4|10
+2027-01-30||0|3
+2027-01-30||11|6
+2027-01-30||13|17
+2027-01-30||8|16
+2027-01-30||15|9
+2027-01-30||5|12
+2027-01-30||2|7
+2027-01-30||1|14
+2027-02-06||3|11
+2027-02-06||10|5
+2027-02-06||14|15
+2027-02-06||6|13
+2027-02-06||9|0
+2027-02-06||17|8
+2027-02-06||16|7
+2027-02-06||1|4
+2027-02-06||12|2
+2027-02-13||8|6
+2027-02-13||11|10
+2027-02-13||15|1
+2027-02-13||4|14
+2027-02-13||2|16
+2027-02-13||7|12
+2027-02-13||5|3
+2027-02-13||0|17
+2027-02-13||13|9
+2027-02-20||14|5
+2027-02-20||16|12
+2027-02-20||10|8
+2027-02-20||17|2
+2027-02-20||6|7
+2027-02-20||9|11
+2027-02-20||3|13
+2027-02-20||1|0
+2027-02-20||4|15
+2027-02-27||16|6
+2027-02-27||8|3
+2027-02-27||5|9
+2027-02-27||0|4
+2027-02-27||11|14
+2027-02-27||7|10
+2027-02-27||12|17
+2027-02-27||13|1
+2027-02-27||2|15
+2027-03-03||3|2
+2027-03-03||14|8
+2027-03-03||9|7
+2027-03-03||1|5
+2027-03-03||17|11
+2027-03-03||15|0
+2027-03-03||4|13
+2027-03-03||10|16
+2027-03-03||6|12
+2027-03-06||2|1
+2027-03-06||5|0
+2027-03-06||11|4
+2027-03-06||6|3
+2027-03-06||16|9
+2027-03-06||13|14
+2027-03-06||12|10
+2027-03-06||8|15
+2027-03-06||7|17
+2027-03-13||15|5
+2027-03-13||4|2
+2027-03-13||3|12
+2027-03-13||0|13
+2027-03-13||10|6
+2027-03-13||17|16
+2027-03-13||14|7
+2027-03-13||1|11
+2027-03-13||9|8
+2027-03-20||8|1
+2027-03-20||7|3
+2027-03-20||2|10
+2027-03-20||11|0
+2027-03-20||16|14
+2027-03-20||13|15
+2027-03-20||5|4
+2027-03-20||6|17
+2027-03-20||12|9
+2027-04-03||13|5
+2027-04-03||4|8
+2027-04-03||1|6
+2027-04-03||0|7
+2027-04-03||10|17
+2027-04-03||3|16
+2027-04-03||15|11
+2027-04-03||9|2
+2027-04-03||14|12
+2027-04-10||16|4
+2027-04-10||12|1
+2027-04-10||7|5
+2027-04-10||11|13
+2027-04-10||17|3
+2027-04-10||2|14
+2027-04-10||6|15
+2027-04-10||10|9
+2027-04-10||8|0
+2027-04-17||9|17
+2027-04-17||3|10
+2027-04-17||15|16
+2027-04-17||1|7
+2027-04-17||14|6
+2027-04-17||4|12
+2027-04-17||0|2
+2027-04-17||5|11
+2027-04-17||13|8
+2027-04-24||17|1
+2027-04-24||8|11
+2027-04-24||6|4
+2027-04-24||2|13
+2027-04-24||7|15
+2027-04-24||12|0
+2027-04-24||16|5
+2027-04-24||10|14
+2027-04-24||3|9
+2027-05-08||14|3
+2027-05-08||13|12
+2027-05-08||5|8
+2027-05-08||11|2
+2027-05-08||0|16
+2027-05-08||15|17
+2027-05-08||4|7
+2027-05-08||9|6
+2027-05-08||1|10
+2027-05-15||3|4
+2027-05-15||12|15
+2027-05-15||16|13
+2027-05-15||2|8
+2027-05-15||6|5
+2027-05-15||9|1
+2027-05-15||17|14
+2027-05-15||10|0
+2027-05-15||7|11
+2027-05-22|09:30|13|7
+2027-05-22|09:30|15|10
+2027-05-22|09:30|11|16
+2027-05-22|09:30|14|9
+2027-05-22|09:30|4|17
+2027-05-22|09:30|1|3
+2027-05-22|09:30|0|6
+2027-05-22|09:30|5|2
+2027-05-22|09:30|8|12`},
+ligue1:{t:["Angers", "Auxerre", "Brest", "Le Havre", "Le Mans", "Lens", "Lille", "Lorient", "Lyon", "Marseille", "Monaco", "Nice", "Paris FC", "Paris Saint-Germain", "Rennes", "Strasbourg", "Toulouse", "Troyes"],m:`2026-12-12||11|5
+2026-12-12||13|12
+2026-12-12||0|15
+2026-12-12||2|17
+2026-12-12||3|4
+2026-12-12||14|10
+2026-12-12||7|6
+2026-12-12||1|16
+2026-12-13|14:45|8|9
+2027-01-02||4|8
+2027-01-02||2|9
+2027-01-02||17|14
+2027-01-02||16|0
+2027-01-02||10|11
+2027-01-02||12|3
+2027-01-02||7|1
+2027-01-02||6|15
+2027-01-03|14:45|5|13
+2027-01-16||9|6
+2027-01-16||8|7
+2027-01-16||12|16
+2027-01-16||14|5
+2027-01-16||11|3
+2027-01-16||1|17
+2027-01-16||15|4
+2027-01-16||10|2
+2027-01-16||0|13
+2027-01-23||3|14
+2027-01-23||15|8
+2027-01-23||6|12
+2027-01-23||5|2
+2027-01-23||13|1
+2027-01-23||17|10
+2027-01-23||7|9
+2027-01-23||4|0
+2027-01-23||16|11
+2027-01-30||12|1
+2027-01-30||8|6
+2027-01-30||14|7
+2027-01-30||4|11
+2027-01-30||9|17
+2027-01-30||0|3
+2027-01-30||2|15
+2027-01-30||10|13
+2027-01-30||16|5
+2027-02-06||17|6
+2027-02-06||5|0
+2027-02-06||3|16
+2027-02-06||7|4
+2027-02-06||11|2
+2027-02-06||14|8
+2027-02-06||15|12
+2027-02-06||1|10
+2027-02-07|14:45|13|9
+2027-02-13||2|14
+2027-02-13||12|17
+2027-02-13||4|13
+2027-02-13||7|3
+2027-02-13||1|15
+2027-02-13||16|10
+2027-02-13||9|0
+2027-02-13||6|11
+2027-02-13||8|5
+2027-02-20||0|12
+2027-02-20||14|16
+2027-02-20||13|2
+2027-02-20||15|9
+2027-02-20||11|1
+2027-02-20||3|8
+2027-02-20||10|4
+2027-02-20||6|7
+2027-02-20||5|17
+2027-02-27||15|3
+2027-02-27||1|6
+2027-02-27||17|11
+2027-02-27||2|10
+2027-02-27||7|0
+2027-02-27||9|14
+2027-02-27||8|16
+2027-02-27||4|12
+2027-02-28|14:45|13|5
+2027-03-06||3|11
+2027-03-06||13|14
+2027-03-06||5|15
+2027-03-06||16|4
+2027-03-06||17|7
+2027-03-06||0|1
+2027-03-06||10|8
+2027-03-06||12|2
+2027-03-06||6|9
+2027-03-13||11|16
+2027-03-13||12|7
+2027-03-13||15|0
+2027-03-13||4|14
+2027-03-13||2|6
+2027-03-13||3|5
+2027-03-13||9|10
+2027-03-13||1|13
+2027-03-13||8|17
+2027-03-20||0|4
+2027-03-20||16|2
+2027-03-20||17|1
+2027-03-20||14|12
+2027-03-20||10|3
+2027-03-20||13|15
+2027-03-20||5|6
+2027-03-20||7|11
+2027-03-21|15:45|9|8
+2027-04-03||3|17
+2027-04-03||0|10
+2027-04-03||4|9
+2027-04-03||1|5
+2027-04-03||6|14
+2027-04-03||2|7
+2027-04-03||15|16
+2027-04-03||12|13
+2027-04-03||11|8
+2027-04-10||7|5
+2027-04-10||9|2
+2027-04-10||10|14
+2027-04-10||17|0
+2027-04-10||13|3
+2027-04-10||8|15
+2027-04-10||4|1
+2027-04-10||6|16
+2027-04-10||11|12
+2027-04-17||1|7
+2027-04-17||2|4
+2027-04-17||10|15
+2027-04-17||0|8
+2027-04-17||5|11
+2027-04-17||14|17
+2027-04-17||3|9
+2027-04-17||13|6
+2027-04-17||16|12
+2027-04-24||12|5
+2027-04-24||9|1
+2027-04-24||6|10
+2027-04-24||7|13
+2027-04-24||17|16
+2027-04-24||11|0
+2027-04-24||8|2
+2027-04-24||4|3
+2027-04-24||15|14
+2027-05-01||15|6
+2027-05-01||10|7
+2027-05-01||17|2
+2027-05-01||5|4
+2027-05-01||13|0
+2027-05-01||3|12
+2027-05-01||1|8
+2027-05-01||14|11
+2027-05-01||16|9
+2027-05-08||12|6
+2027-05-08||7|15
+2027-05-08||2|1
+2027-05-08||4|17
+2027-05-08||14|3
+2027-05-08||5|10
+2027-05-08||0|16
+2027-05-08||11|9
+2027-05-09|14:45|8|13
+2027-05-16||10|12
+2027-05-16||8|4
+2027-05-16||13|11
+2027-05-16||16|7
+2027-05-16||2|3
+2027-05-16||9|5
+2027-05-16||6|0
+2027-05-16||1|14
+2027-05-16||15|17
+2027-05-22||11|10
+2027-05-22||0|2
+2027-05-22||7|8
+2027-05-22||17|13
+2027-05-22||4|15
+2027-05-22||16|1
+2027-05-22||3|6
+2027-05-22||12|9
+2027-05-22||5|14
+2027-05-29||10|17
+2027-05-29||13|16
+2027-05-29||6|4
+2027-05-29||2|5
+2027-05-29||9|7
+2027-05-29||14|0
+2027-05-29||8|12
+2027-05-29||1|3
+2027-05-29||15|11`},
+ucl:{t:["AEK Athens", "Arsenal", "Aston Villa", "Atlético Madrid", "Barcelona", "Bayern Munich", "Bodø/Glimt", "Borussia Dortmund", "Club Brugge", "Como", "Fenerbahçe", "Feyenoord", "Galatasaray", "Inter", "LASK", "Lens", "Lille", "Liverpool", "Man City", "Man United", "Napoli", "PSV Eindhoven", "Paris Saint-Germain", "Porto", "RB Leipzig", "Real Betis", "Real Madrid", "Roma", "Sabah", "Shakhtar Donetsk", "Slavia Praha", "Slovan Bratislava", "Sporting CP", "Stuttgart", "Viking", "Villarreal"],m:`2027-01-19|12:45|6|3
+2027-01-19|12:45|12|11
+2027-01-19|15:00|0|27
+2027-01-19|15:00|2|7
+2027-01-19|15:00|13|17
+2027-01-19|15:00|23|30
+2027-01-19|15:00|16|31
+2027-01-19|15:00|26|14
+2027-01-19|15:00|33|8
+2027-01-20|12:45|10|35
+2027-01-20|12:45|28|20
+2027-01-20|15:00|9|22
+2027-01-20|15:00|19|5
+2027-01-20|15:00|24|29
+2027-01-20|15:00|15|18
+2027-01-20|15:00|25|1
+2027-01-20|15:00|32|4
+2027-01-20|15:00|34|21
+2027-01-27|15:00|1|28
+2027-01-27|15:00|27|16
+2027-01-27|15:00|3|10
+2027-01-27|15:00|7|0
+2027-01-27|15:00|8|6
+2027-01-27|15:00|5|25
+2027-01-27|15:00|4|9
+2027-01-27|15:00|29|26
+2027-01-27|15:00|11|24
+2027-01-27|15:00|14|23
+2027-01-27|15:00|17|15
+2027-01-27|15:00|18|32
+2027-01-27|15:00|22|12
+2027-01-27|15:00|21|33
+2027-01-27|15:00|30|2
+2027-01-27|15:00|20|34
+2027-01-27|15:00|35|19
+2027-01-27|15:00|31|13`},
+uel:{t:["AC Milan", "AZ Alkmaar", "Anderlecht", "Ararat-Armenia", "Benfica", "Beşiktaş", "Bournemouth", "Celje", "Celta Vigo", "Celtic", "Crystal Palace", "Dinamo Zagreb", "Ferencváros", "Hapoel Beer-Sheva", "Hoffenheim", "Jagiellonia", "Juventus", "Lech Poznań", "Leverkusen", "Levski Sofia", "Lillestrøm", "Lyon", "Marseille", "NEC Nijmegen", "OFI Crete", "Olympiacos", "Omonia", "Real Sociedad", "Rennes", "Salzburg", "Sparta Praha", "Sturm Graz", "Sunderland", "Torreense", "Union SG", "Viktoria Plzeň"],m:`2027-01-21|12:45|5|34
+2027-01-21|12:45|3|7
+2027-01-21|12:45|12|16
+2027-01-21|12:45|15|21
+2027-01-21|12:45|20|6
+2027-01-21|12:45|23|4
+2027-01-21|12:45|25|14
+2027-01-21|12:45|27|35
+2027-01-21|12:45|31|24
+2027-01-21|15:00|1|11
+2027-01-21|15:00|18|29
+2027-01-21|15:00|9|22
+2027-01-21|15:00|10|30
+2027-01-21|15:00|13|8
+2027-01-21|15:00|17|33
+2027-01-21|15:00|19|0
+2027-01-21|15:00|2|32
+2027-01-21|15:00|28|26
+2027-01-28|15:00|0|3
+2027-01-28|15:00|30|28
+2027-01-28|15:00|6|13
+2027-01-28|15:00|29|10
+2027-01-28|15:00|35|15
+2027-01-28|15:00|11|31
+2027-01-28|15:00|16|27
+2027-01-28|15:00|7|23
+2027-01-28|15:00|24|17
+2027-01-28|15:00|22|2
+2027-01-28|15:00|21|18
+2027-01-28|15:00|26|5
+2027-01-28|15:00|34|9
+2027-01-28|15:00|8|20
+2027-01-28|15:00|33|25
+2027-01-28|15:00|4|1
+2027-01-28|15:00|32|19
+2027-01-28|15:00|14|12`},
+};
+// NFL 2026 regular season from nflverse (nfldata), times ET. Week 18 times are set by the NFL after Week 17. date|week|away|home|ET|weekday|stadium
+const NFL_GAMES=`2026-12-13|14|TB|BAL|13:00|Sunday|M&T Bank Stadium
+2026-12-13|14|NO|CAR|13:00|Sunday|Bank of America Stadium
+2026-12-13|14|KC|CIN|13:00|Sunday|Paycor Stadium
+2026-12-13|14|ATL|CLE|13:00|Sunday|Huntington Bank Field
+2026-12-13|14|TEN|DET|13:00|Sunday|Ford Field
+2026-12-13|14|CHI|MIA|13:00|Sunday|Hard Rock Stadium
+2026-12-13|14|DEN|NYJ|13:00|Sunday|MetLife Stadium
+2026-12-13|14|IND|PHI|13:00|Sunday|Lincoln Financial Field
+2026-12-13|14|HOU|WAS|13:00|Sunday|Northwest Stadium
+2026-12-13|14|LAC|LV|16:05|Sunday|Allegiant Stadium
+2026-12-13|14|NYG|SEA|16:25|Sunday|Lumen Field
+2026-12-13|14|LA|SF|16:25|Sunday|Levi's Stadium
+2026-12-13|14|BUF|GB|20:20|Sunday|Lambeau Field
+2026-12-14|14|PIT|JAX|20:15|Monday|EverBank Stadium
+2026-12-17|15|SF|LAC|20:15|Thursday|SoFi Stadium
+2026-12-19|15|SEA|PHI|17:00|Saturday|Lincoln Financial Field
+2026-12-19|15|CHI|BUF|20:20|Saturday|Highmark Stadium
+2026-12-20|15|CIN|CAR|13:00|Sunday|Bank of America Stadium
+2026-12-20|15|MIA|GB|13:00|Sunday|Lambeau Field
+2026-12-20|15|JAX|HOU|13:00|Sunday|Reliant Stadium
+2026-12-20|15|CLE|NYG|13:00|Sunday|MetLife Stadium
+2026-12-20|15|BAL|PIT|13:00|Sunday|Acrisure Stadium
+2026-12-20|15|NO|TB|13:00|Sunday|Raymond James Stadium
+2026-12-20|15|IND|TEN|13:00|Sunday|Nissan Stadium
+2026-12-20|15|ATL|WAS|13:00|Sunday|Northwest Stadium
+2026-12-20|15|NYJ|ARI|16:05|Sunday|State Farm Stadium
+2026-12-20|15|DAL|LA|16:25|Sunday|SoFi Stadium
+2026-12-20|15|DEN|LV|16:25|Sunday|Allegiant Stadium
+2026-12-20|15|DET|MIN|20:20|Sunday|U.S. Bank Stadium
+2026-12-21|15|NE|KC|20:15|Monday|GEHA Field at Arrowhead Stadium
+2026-12-24|16|HOU|PHI|20:15|Thursday|Lincoln Financial Field
+2026-12-25|16|GB|CHI|13:00|Friday|Soldier Field
+2026-12-25|16|BUF|DEN|16:30|Friday|Empower Field at Mile High
+2026-12-25|16|LA|SEA|20:15|Friday|Lumen Field
+2026-12-27|16|TB|ATL|13:00|Sunday|Mercedes-Benz Stadium
+2026-12-27|16|CLE|BAL|13:00|Sunday|M&T Bank Stadium
+2026-12-27|16|CIN|IND|13:00|Sunday|Lucas Oil Stadium
+2026-12-27|16|LAC|MIA|13:00|Sunday|Hard Rock Stadium
+2026-12-27|16|WAS|MIN|13:00|Sunday|U.S. Bank Stadium
+2026-12-27|16|ARI|NO|13:00|Sunday|Caesars Superdome
+2026-12-27|16|NE|NYJ|13:00|Sunday|MetLife Stadium
+2026-12-27|16|CAR|PIT|13:00|Sunday|Acrisure Stadium
+2026-12-27|16|TEN|LV|16:05|Sunday|Allegiant Stadium
+2026-12-27|16|SF|KC|16:25|Sunday|GEHA Field at Arrowhead Stadium
+2026-12-27|16|JAX|DAL|20:20|Sunday|AT&T Stadium
+2026-12-28|16|NYG|DET|20:15|Monday|Ford Field
+2026-12-31|17|BAL|CIN|20:15|Thursday|Paycor Stadium
+2027-01-03|17|NO|ATL|13:00|Sunday|Mercedes-Benz Stadium
+2027-01-03|17|SEA|CAR|13:00|Sunday|Bank of America Stadium
+2027-01-03|17|IND|CLE|13:00|Sunday|Huntington Bank Field
+2027-01-03|17|NYG|DAL|13:00|Sunday|AT&T Stadium
+2027-01-03|17|WAS|JAX|13:00|Sunday|EverBank Stadium
+2027-01-03|17|KC|LAC|13:00|Sunday|SoFi Stadium
+2027-01-03|17|BUF|MIA|13:00|Sunday|Hard Rock Stadium
+2027-01-03|17|DEN|NE|13:00|Sunday|Gillette Stadium
+2027-01-03|17|MIN|NYJ|13:00|Sunday|MetLife Stadium
+2027-01-03|17|LA|TB|13:00|Sunday|Raymond James Stadium
+2027-01-03|17|PIT|TEN|13:00|Sunday|Nissan Stadium
+2027-01-03|17|LV|ARI|16:05|Sunday|State Farm Stadium
+2027-01-03|17|DET|CHI|16:25|Sunday|Soldier Field
+2027-01-03|17|PHI|SF|20:20|Sunday|Levi's Stadium
+2027-01-04|17|HOU|GB|20:15|Monday|Lambeau Field
+2027-01-10|18|SF|ARI||Sunday|State Farm Stadium
+2027-01-10|18|PIT|BAL||Sunday|M&T Bank Stadium
+2027-01-10|18|NYJ|BUF||Sunday|Highmark Stadium
+2027-01-10|18|ATL|CAR||Sunday|Bank of America Stadium
+2027-01-10|18|CLE|CIN||Sunday|Paycor Stadium
+2027-01-10|18|LAC|DEN||Sunday|Empower Field at Mile High
+2027-01-10|18|DET|GB||Sunday|Lambeau Field
+2027-01-10|18|TEN|HOU||Sunday|Reliant Stadium
+2027-01-10|18|JAX|IND||Sunday|Lucas Oil Stadium
+2027-01-10|18|LV|KC||Sunday|GEHA Field at Arrowhead Stadium
+2027-01-10|18|SEA|LA||Sunday|SoFi Stadium
+2027-01-10|18|CHI|MIN||Sunday|U.S. Bank Stadium
+2027-01-10|18|MIA|NE||Sunday|Gillette Stadium
+2027-01-10|18|TB|NO||Sunday|Caesars Superdome
+2027-01-10|18|PHI|NYG||Sunday|MetLife Stadium
+2027-01-10|18|DAL|WAS||Sunday|Northwest Stadium`;
+
+for(const l in SOC)SOC[l].t=SOC_DATA[l].t;
+Object.assign(SC,{NFL:'#2a5bd7',MLB:'#0f8a5f',Tennis:'#b8c41a',Soccer:'#7b3fe4'});
+for(const l in SOC)SC[SOC[l].name]=SOC[l].c;
+Object.assign(PRICES,{'NBC / Peacock':'Peacock Premium $12.99/mo, or free on NBC with an antenna','ESPN / ABC':'ESPN Unlimited $31.99/mo (ABC is free with an antenna)','CBS or FOX (local)':'Free with an antenna; out-of-market games need NFL Sunday Ticket','ESPN+':'ESPN Select $13.99/mo','TNT / HBO Max':PRICES['HBO Max']});
+const nflTV=(wd,t,wk)=>wk==='18'?'CBS, FOX, NBC, ESPN or Prime (set by the NFL)':wd==='Thursday'?'Prime Video':wd==='Monday'?'ESPN / ABC':wd==='Sunday'&&t>='20:00'?'NBC / Peacock':wd==='Sunday'?'CBS or FOX (local)':'Check local listings';
+// NFL playoffs (teams decided after Week 18). [id, title, short, [[session, date, ET]], venue, watch]
+const NFL_PO=[
+['wc','NFL Wild Card Weekend','Wild Card',[['Saturday games','2027-01-16',''],['Sunday games','2027-01-17',''],['Monday game','2027-01-18','']],'Higher seeds host','Prime, CBS, FOX, NBC or ESPN (set by the NFL)'],
+['div','NFL Divisional Round','Divisional',[['Saturday games','2027-01-23',''],['Sunday games','2027-01-24','']],'Higher seeds host','CBS, FOX, NBC or ESPN (set by the NFL)'],
+['conf','AFC and NFC Championship Games','Conf. finals',[['AFC Championship','2027-01-31',''],['NFC Championship','2027-01-31','']],'Higher seeds host','CBS (AFC) and FOX (NFC)'],
+['sb','Super Bowl LXI','Super Bowl',[['Kickoff','2027-02-14','18:30']],'SoFi Stadium, Inglewood','ESPN / ABC']];
+// MLB 2027: the full schedule isn't loaded yet, so these are opening games and league-wide dates. [away, home]
+const MLB_OPEN=[['CLE','CHC'],['STL','CIN'],['CWS','DET'],['TEX','HOU'],['MIN','KC'],['ATL','LAD'],['NYM','MIA'],['LAA','MIL'],['TOR','NYY'],['ATH','PIT'],['ARI','SD'],['COL','SF'],['BOS','SEA'],['BAL','TB'],['PHI','WSH']];
+const MLB_KEY=[['st','Spring Training games begin','Spring Training','2027-02-19','','Cactus and Grapefruit Leagues','MLB.TV / local TV'],['on','Opening Night (teams to be announced)','Opening Night','2027-03-24','','','Netflix'],['hr','Home Run Derby','HR Derby','2027-07-12','','Wrigley Field, Chicago','Netflix'],['asg','MLB All-Star Game','All-Star Game','2027-07-13','','Wrigley Field, Chicago','FOX'],['end','Last day of the regular season','Season ends','2027-09-26','','','MLB.TV / local TV']];
+// Tennis 2027: Grand Slams, ATP Masters 1000, WTA 1000 and the Finals. [title, start, end, level, place, watch]
+const TENNIS=[
+['Australian Open','2027-01-17','2027-01-31','Grand Slam','Melbourne','ESPN'],
+['Qatar Open','2027-02-07','2027-02-13','WTA 1000','Doha','Tennis Channel'],
+['Dubai Tennis Championships','2027-02-14','2027-02-20','WTA 1000','Dubai','Tennis Channel'],
+['BNP Paribas Open','2027-03-03','2027-03-14','ATP Masters 1000 · WTA 1000','Indian Wells','Tennis Channel'],
+['Miami Open','2027-03-17','2027-03-28','ATP Masters 1000 · WTA 1000','Miami','Tennis Channel'],
+['Monte-Carlo Masters','2027-04-04','2027-04-11','ATP Masters 1000','Monte-Carlo','Tennis Channel'],
+['Mutua Madrid Open','2027-04-21','2027-05-02','ATP Masters 1000 · WTA 1000','Madrid','Tennis Channel'],
+['Italian Open','2027-05-05','2027-05-16','ATP Masters 1000 · WTA 1000','Rome','Tennis Channel'],
+['Roland-Garros','2027-05-23','2027-06-06','Grand Slam','Paris','TNT / HBO Max'],
+['Wimbledon','2027-06-28','2027-07-11','Grand Slam','London','ESPN'],
+['Canadian Open','2027-08-01','2027-08-12','ATP Masters 1000 · WTA 1000','Toronto and Montréal','Tennis Channel'],
+['Cincinnati Open','2027-08-12','2027-08-22','ATP Masters 1000 · WTA 1000','Cincinnati','Tennis Channel'],
+['US Open','2027-08-29','2027-09-12','Grand Slam','New York','ESPN'],
+['China Open (two weeks)','2027-09-27','','WTA 1000','Beijing','Tennis Channel'],
+['Shanghai Masters','2027-10-06','2027-10-17','ATP Masters 1000','Shanghai','Tennis Channel'],
+['Wuhan Open','2027-10-11','2027-10-17','WTA 1000','Wuhan','Tennis Channel'],
+['Paris Masters','2027-11-01','2027-11-07','ATP Masters 1000','Paris','Tennis Channel'],
+['WTA Finals','2027-11-10','2027-11-14','Season finale','Charlotte','Tennis Channel'],
+['Nitto ATP Finals','2027-11-14','2027-11-21','Season finale','Turin','Tennis Channel']];
+// UEFA knockout dates (teams decided later). [league, id, title, short, [[session, date]]]
+const UEFA_KO=[
+['ucl','kpo','Champions League knockout play-offs','KO play-offs',[['First legs','2027-02-16'],['First legs','2027-02-17'],['Second legs','2027-02-23'],['Second legs','2027-02-24']]],
+['ucl','r16','Champions League round of 16','Round of 16',[['First legs','2027-03-09'],['First legs','2027-03-10'],['Second legs','2027-03-16'],['Second legs','2027-03-17']]],
+['ucl','qf','Champions League quarter-finals','Quarter-finals',[['First legs','2027-04-06'],['First legs','2027-04-07'],['Second legs','2027-04-13'],['Second legs','2027-04-14']]],
+['ucl','sf','Champions League semi-finals','Semi-finals',[['First legs','2027-04-27'],['First legs','2027-04-28'],['Second legs','2027-05-04'],['Second legs','2027-05-05']]],
+['ucl','fin','Champions League final · Estadio Metropolitano, Madrid','UCL final',[['Final','2027-06-05']]],
+['uel','kpo','Europa League knockout play-offs','KO play-offs',[['First legs','2027-02-18'],['Second legs','2027-02-25']]],
+['uel','r16','Europa League round of 16','Round of 16',[['First legs','2027-03-11'],['Second legs','2027-03-18']]],
+['uel','fin','Europa League final · Frankfurt','UEL final',[['Final','2027-05-26']]]];
+const OTHER=()=>['NBA','NFL','MLB','UFC','Tennis',...Object.values(SOC).map(l=>l.name)];
+const nameToSport=s=>({NBA:'nba',NFL:'nfl',MLB:'mlb',UFC:'ufc',Tennis:'tennis'})[s]||(Object.values(SOC).some(l=>l.name===s)?'soccer':'');
+const myNames=()=>[...TSK.filter(k=>S.sports.includes(k)).map(k=>TS[k].name),...(S.sports.includes('soccer')?S.soc.leagues.map(l=>SOC[l].name):[]),...(S.sports.includes('tennis')?['Tennis']:[]),...(S.sports.includes('ufc')?['UFC']:[]),...(S.sports.includes('racing')?fol():[])];
+const tn=(sp,a)=>TS[sp].T[a]?TS[sp].T[a][1]:a;
+
 {const have=new Set(S.events.map(e=>e.id));
+ const ev=(o)=>{if(!have.has(o.id))S.events.push({watchUrl:'',watched:false,rating:null,time:'',...o})};
+ for(const l of NFL_GAMES.split('\n')){const[d,wk,a,hm,t,wd,st]=l.split('|');ev({id:`nfl-${d}-${a}-${hm}`,sport:'nfl',series:'NFL',home:hm,away:a,title:`${tn('nfl',a)} at ${tn('nfl',hm)}`,date:d,time:t,venue:st+' · Week '+wk,watch:nflTV(wd,t,wk),sessions:[{n:'Kickoff',d,t}]})}
+ for(const[id,ti,sh,ss,v,w]of NFL_PO){const d=ss[ss.length-1][1];ev({id:'nfl-po-'+id,sport:'nfl',series:'NFL',all:1,title:ti,short:sh,date:d,time:ss[ss.length-1][2],venue:v,watch:w,sessions:ss.map(([n,d,t])=>({n,d,t}))})}
+ for(const[a,hm]of MLB_OPEN)ev({id:`mlb-2027-03-25-${a}-${hm}`,sport:'mlb',series:'MLB',home:hm,away:a,title:`${tn('mlb',a)} at ${tn('mlb',hm)} · Opening Day`,date:'2027-03-25',venue:'One season opener may move to Opening Night, March 24',watch:'MLB.TV / local TV',sessions:[{n:'First pitch',d:'2027-03-25',t:''}]});
+ for(const[id,ti,sh,d,t,v,w]of MLB_KEY)ev({id:'mlb-key-'+id,sport:'mlb',series:'MLB',all:1,title:ti,short:sh,date:d,time:t,venue:v,watch:w,sessions:[{n:sh,d,t}]});
+ for(const[ti,a,b,lv,pl,w]of TENNIS)ev({id:'ten-'+a+'-'+ti.replace(/\W+/g,'').toLowerCase(),sport:'tennis',series:'Tennis',title:ti,short:ti.replace(/ \(.*\)/,''),level:lv,venue:pl+' · '+lv,date:b||a,watch:w,sessions:b?[{n:'Day 1',d:a,t:''},{n:'Final',d:b,t:''}]:[{n:'Day 1',d:a,t:''}]});
+ for(const l in SOC){const{t,m}=SOC_DATA[l];for(const r of m.split('\n')){const[d,tm,hi,ai]=r.split('|');ev({id:`soc-${l}-${d}-${hi}-${ai}`,sport:'soccer',lg:l,series:SOC[l].name,home:t[+hi],away:t[+ai],title:`${t[+hi]} vs ${t[+ai]}`,date:d,time:tm,watch:SOC[l].watch,sessions:[{n:'Kickoff',d,t:tm}]})}}
+ for(const[l,id,ti,sh,ss]of UEFA_KO){const d=ss[ss.length-1][1];ev({id:`soc-${l}-ko-${id}`,sport:'soccer',lg:l,series:SOC[l].name,all:1,title:ti,short:sh,date:d,watch:SOC[l].watch,sessions:ss.map(([n,d])=>({n,d,t:''}))})}
+
  for(const l of NBA_GAMES.split('\n')){const[d,a,hm,t,tv]=l.split('|');const id=`nba-${d}-${a}-${hm}`;if(!have.has(id))S.events.push({id,sport:'nba',series:'NBA',home:hm,away:a,title:`${tname(a)} at ${tname(hm)}`,date:d,time:t,watch:tv||'NBA League Pass / local TV',watchUrl:'',watched:false,rating:null,sessions:[{n:'Tip-off',d,t}]})}
  for(const[d,ti,v,ss]of UFC_EVENTS){const id='ufc-'+d;if(!have.has(id))S.events.push({id,sport:'ufc',series:'UFC',title:ti,venue:v,date:d,time:'',watch:'Paramount+',watchUrl:'',watched:false,rating:null,sessions:ss.map(([n,t])=>({n,d,t}))})}
 }
-for(const[k,u]of[['NBA','https://www.nba.com'],['UFC','https://www.ufc.com']]){const ls=S.links[k]=S.links[k]||[];if(!S['lk'+k]){if(!ls.some(l=>l.url===u))ls.push({id:uid(),label:'Official site',url:u});S['lk'+k]=1}}
+// Weekly updates for NFL, soccer and tennis events, keyed by event id. Each entry is applied again whenever its content changes.
+// {time, date, watch, title, venue, home, away, short, sessions:[{n,d,t}]} edit an event; add:1 with a full event (sport, series, date, time, title, ...) adds a new one.
+const UPD={};
+S.upd=S.upd||{};
+for(const[id,u]of Object.entries(UPD)){const sig=JSON.stringify(u);if(S.upd[id]===sig)continue;let e=S.events.find(e=>e.id===id);
+  if(!e&&u.add){const{add,...o}=u;e={id,watchUrl:'',watched:false,rating:null,time:'',...o};if(!e.sessions)e.sessions=[{n:'Kickoff',d:e.date,t:e.time||''}];S.events.push(e)}
+  else if(e){const{add,...o}=u;Object.assign(e,o);if(!o.sessions&&e.sessions&&e.sessions.length===1){if(o.date)e.sessions[0].d=o.date;if(o.time!==undefined)e.sessions[0].t=o.time}}
+  if(e)S.upd[id]=sig}
+for(const[k,u]of[['NBA','https://www.nba.com'],['UFC','https://www.ufc.com'],['NFL','https://www.nfl.com'],['MLB','https://www.mlb.com'],['Tennis','https://www.atptour.com'],...Object.values(SOC).map(l=>[l.name,l.u])]){const ls=S.links[k]=S.links[k]||[];if(!S['lk'+k]){if(!ls.some(l=>l.url===u))ls.push({id:uid(),label:'Official site',url:u});S['lk'+k]=1}}
 try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
 // Final standings of the most recent season, checked December 2026. [name, team, points]
 const STAND={
@@ -1036,7 +2421,8 @@ function closeOb(){$('ob').hidden=true;document.body.style.overflow=''}
 function finishOb(){
   S.user={name:$('obName').value.trim()};
   S.sports=SORDER.filter(k=>sportSel.has(k));
-  if(sportSel.has('nba'))S.nbaTeams=[...nbaSel];
+  for(const k of TSK)if(sportSel.has(k))S.teams[k]=[...teamSel[k]];
+  if(sportSel.has('soccer')){S.soc={leagues:Object.keys(SOC).filter(l=>lgSel.has(l)),teams:{}};for(const l of S.soc.leagues)if(stSel[l].size)S.soc.teams[l]=[...stSel[l]]}
   if(sportSel.has('racing'))S.followed=[...obSel];
   S.hidden=[];
   S.onboarded=true;save();closeOb();
@@ -1051,13 +2437,13 @@ $('obName').addEventListener('input',()=>{$('ob1n').disabled=!$('obName').value.
 $('obName').addEventListener('keydown',x=>{if(x.key==='Enter'&&$('obName').value.trim())obStep(1)});
 function renderDisc(){
   const un=allSeries().filter(s=>!S.followed.includes(s)||!S.sports.includes('racing'));
-  const ufcOff=!S.sports.includes('ufc'),nbaOff=!S.sports.includes('nba');
-    $('discN').textContent=(un.length+(ufcOff?1:0)+(nbaOff?1:0))||'';
+  const off=SORDER.filter(k=>k!=='racing'&&!S.sports.includes(k));
+  $('discN').textContent=(un.length+off.length)||'';
   $('dT').textContent=uname()?`Discover more, ${uname()}`:'Discover more';
   let o='';
-  if(nbaOff)o+=`<h3 class="dh">NBA</h3><div class="dgrid"><div class="dcard" style="--c:${col('NBA')}">${ph('Logo coming soon')}<span class="nm">NBA</span><span class="ds">${esc(SPORTS.nba.desc)}</span><span class="nx">You pick which teams to follow.</span><button data-pick="1">Follow</button></div></div>`;
-  if(ufcOff){const nx=S.events.filter(e=>e.sport==='ufc'&&e.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];
-    o+=`<h3 class="dh">UFC</h3><div class="dgrid"><div class="dcard" style="--c:${col('UFC')}">${ph('Logo coming soon')}<span class="nm">UFC</span><span class="ds">${esc(SPORTS.ufc.desc)}</span><span class="nx">${nx?`Next: <b>${esc(fmtShort(nx.date))}</b>, ${esc(nx.title)}`:''}</span><button data-addsport="ufc">Add to my calendar</button></div></div>`}
+  if(off.length)o+=`<h3 class="dh">Sports</h3><div class="dgrid">${off.map(k=>{const sp=SPORTS[k],pick=TS[k]||k==='soccer';
+    const nx=pick?null:S.events.filter(e=>e.sport===k&&e.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    return `<div class="dcard" style="--c:${sp.c}">${ph('Logo coming soon')}<span class="nm">${esc(sp.name)}</span><span class="ds">${esc(sp.desc)}</span><span class="nx">${pick?(k==='soccer'?'You pick leagues, then teams if you want.':'You pick which teams to follow.'):nx?`Next: <b>${esc(fmtShort(span(nx)[0]))}</b>, ${esc(nx.title)}`:''}</span>${pick?`<button data-pick="${k}">Follow</button>`:`<button data-addsport="${k}">Add to my calendar</button>`}</div>`}).join('')}</div>`;
   if(un.length)o+=`<h3 class="dh">Racing series</h3><div class="dgrid">${un.map(s=>{
     const nx=S.events.filter(e=>e.series===s&&e.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];
     const n=S.events.filter(e=>e.series===s&&e.date.startsWith('2027')).length;
@@ -1079,15 +2465,34 @@ function renderSeries(){
       <h4>Upcoming cards</h4><ol class="ulist">${up.map(e=>`<li><span class="d">${esc(fmtShort(e.date))}</span><span>${esc(e.title)}<span class="m">${esc(e.venue||'')}</span></span><span class="t">Main card ${esc(mc(e))}</span></li>`).join('')}</ol>
       <div class="scl"><a href="https://www.ufc.com/events" rel="noopener">Official site ↗</a><span class="sp"></span><button class="ghost" data-unk="UFC">Remove from my calendar</button></div></div></article>`;
   }
-  if(S.sports.includes('nba'))S.nbaTeams.slice().sort((a,b)=>(NBA[a][0]+NBA[a][1]).localeCompare(NBA[b][0]+NBA[b][1])).forEach(t=>{
-    const v=NBA[t];const ev=S.events.filter(e=>e.sport==='nba'&&(e.home===t||e.away===t));
-    const up=ev.filter(e=>e.date>=T).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);
-    const nt=up.find(e=>e.watch&&e.watch!=='NBA League Pass / local TV');
-    pre+=`<article class="sc" style="--c:${v[3]}">${ph('',t).replace('class="ph"','class="ph sq"')}<div class="bd"><h3>${esc(v[0]+' '+v[1])}</h3><p class="ds">NBA · ${v[2]}ern Conference</p>
-      <div class="facts"><div><b>${up.length}</b><span>Upcoming games loaded</span></div><div><b>${up[0]?esc(fmtShort(up[0].date)):'–'}</b><span>${up[0]?esc('Next: '+(up[0].home===t?'vs '+tname(up[0].away):'at '+tname(up[0].home))):'Next game'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Games you watched'}</span></div>${nt?`<div><b style="font-size:19px">${esc(nt.watch)}</b><span>Next national TV game: ${esc(fmtShort(nt.date))}</span></div>`:''}</div></div><div class="bd2">
-      <h4>Next games</h4><ol class="ulist">${up.slice(0,5).map(e=>`<li><span class="d">${esc(fmtShort(e.date))}</span><span>${esc(e.home===t?'vs '+tname(e.away):'at '+tname(e.home))}<span class="m">${esc(e.watch)}</span></span><span class="t">${esc(fmtTime(e.time))}</span></li>`).join('')||'<li><span></span><span class="m">No games loaded yet.</span><span></span></li>'}</ol>
-      <div class="scl"><a href="https://www.nba.com/schedule" rel="noopener">NBA schedule ↗</a><button class="ghost" data-pick="1">Change NBA teams</button><span class="sp"></span><button class="ghost" data-unk="NBA:${t}">Remove from my calendar</button></div></div></article>`;
+  const wFact=(w,r,lbl)=>`<div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':lbl}</span></div>`;
+  const tvFact=w=>w?`<div><b style="font-size:19px">${esc(w)}</b><span>${esc(priceFor(w)||'Where to watch')}${priceFor(w)?'*':''}</span></div>`:'';
+  if(S.sports.includes('tennis')){
+    const ev=S.events.filter(e=>e.sport==='tennis');const up=ev.filter(e=>e.date>=T).sort((a,b)=>span(a)[0].localeCompare(span(b)[0]));const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);
+    const dr=e=>{const[a,b]=span(e);return a===b?fmtShort(a):fmtShort(a)+' – '+fmtShort(b)};
+    pre+=`<article class="sc" style="--c:${col('Tennis')}">${ph('Logo coming soon').replace('class="ph"','class="ph sq"')}<div class="bd"><h3>Tennis</h3><p class="ds">${esc(SPORTS.tennis.desc)}</p>
+      <div class="facts"><div><b>${up.length}</b><span>Events in 2027</span></div><div><b>${up[0]?esc(fmtShort(span(up[0])[0])):'–'}</b><span>${up[0]?esc('Next: '+up[0].title):'Next event'}</span></div>${wFact(w,r,'Events you watched')}${tvFact(up[0]&&up[0].watch)}</div></div><div class="bd2">
+      <h4>2027 events</h4><ol class="ulist">${up.map(e=>`<li><span class="d">${esc(dr(e))}</span><span>${esc(e.title)}<span class="m">${esc(e.venue||'')}</span></span><span class="t">${esc(e.watch)}</span></li>`).join('')}</ol>
+      <div class="scl"><a href="https://www.atptour.com/en/tournaments" rel="noopener">ATP calendar ↗</a><a href="https://www.wtatennis.com/tournaments" rel="noopener">WTA calendar ↗</a><span class="sp"></span><button class="ghost" data-unk="Tennis">Remove from my calendar</button></div></div></article>`;
+  }
+  if(S.sports.includes('soccer'))S.soc.leagues.forEach(l=>{
+    const L=SOC[l],tp=S.soc.teams[l]||[];const ev=S.events.filter(e=>e.sport==='soccer'&&e.lg===l&&(e.all||!tp.length||tp.includes(e.home)||tp.includes(e.away)));
+    const up=ev.filter(e=>e.date>=T).sort((a,b)=>(span(a)[0]+(a.time||'99')).localeCompare(span(b)[0]+(b.time||'99')));const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);
+    pre+=`<article class="sc" style="--c:${L.c}">${ph('Logo coming soon').replace('class="ph"','class="ph sq"')}<div class="bd"><h3>${esc(L.name)}</h3><p class="ds">${esc(L.desc)} ${tp.length?'Your teams: '+esc(tp.join(', '))+'.':'Every match is on your calendar.'}</p>
+      <div class="facts"><div><b>${up.filter(e=>!e.all).length}</b><span>Upcoming matches</span></div><div><b>${up[0]?esc(fmtShort(span(up[0])[0])):'–'}</b><span>${up[0]?esc('Next: '+up[0].title):'Next match'}</span></div>${wFact(w,r,'Matches you watched')}${tvFact(L.watch)}</div></div><div class="bd2">
+      <h4>Next matches</h4><ol class="ulist">${up.slice(0,6).map(e=>`<li><span class="d">${esc(fmtShort(span(e)[0]))}</span><span>${esc(e.title)}<span class="m">${esc(e.watch)}</span></span><span class="t">${e.all?'':esc(e.time?fmtTime(e.time):'Time TBA')}</span></li>`).join('')||'<li><span></span><span class="m">No matches left this season.</span><span></span></li>'}</ol>
+      <div class="scl"><a href="${esc(L.u)}" rel="noopener">Official site ↗</a><button class="ghost" data-pick="soccer">Change soccer picks</button><span class="sp"></span><button class="ghost" data-unk="SOC:${l}">Remove from my calendar</button></div></div></article>`;
   });
+  for(const sp of TSK)if(S.sports.includes(sp)){const C=TS[sp];S.teams[sp].slice().sort((a,b)=>(C.T[a][0]+C.T[a][1]).localeCompare(C.T[b][0]+C.T[b][1])).forEach(t=>{
+    const v=C.T[t];const ev=S.events.filter(e=>e.sport===sp&&(e.home===t||e.away===t));const gl=(C.g.find(g=>g[0]===v[2])||[])[1]||v[2];
+    const up=ev.filter(e=>e.date>=T).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);
+    const nt=sp==='nba'?up.find(e=>e.watch&&e.watch!=='NBA League Pass / local TV'):up[0];
+    const vs=e=>e.home===t?'vs '+tn(sp,e.away):'at '+tn(sp,e.home);
+    pre+=`<article class="sc" style="--c:${v[3]}">${ph('',t).replace('class="ph"','class="ph sq"')}<div class="bd"><h3>${esc(v[0]+' '+v[1])}</h3><p class="ds">${C.name} · ${esc(gl)}</p>
+      <div class="facts"><div><b>${up.length}</b><span>Upcoming games loaded</span></div><div><b>${up[0]?esc(fmtShort(up[0].date)):'–'}</b><span>${up[0]?esc('Next: '+vs(up[0])):'Next game'}</span></div>${wFact(w,r,'Games you watched')}${nt?`<div><b style="font-size:19px">${esc(nt.watch)}</b><span>${sp==='nba'?'Next national TV game: '+esc(fmtShort(nt.date)):esc(priceFor(nt.watch)?priceFor(nt.watch)+'*':'Next game')}</span></div>`:''}</div></div><div class="bd2">
+      <h4>Next games</h4><ol class="ulist">${up.slice(0,5).map(e=>`<li><span class="d">${esc(fmtShort(e.date))}</span><span>${esc(vs(e))}<span class="m">${esc(e.watch)}</span></span><span class="t">${esc(e.time?fmtTime(e.time):'Time TBA')}</span></li>`).join('')||'<li><span></span><span class="m">No games loaded yet.</span><span></span></li>'}</ol>
+      <div class="scl"><a href="${C.su}" rel="noopener">${C.name} schedule ↗</a><button class="ghost" data-pick="${sp}">Change ${C.name} teams</button><span class="sp"></span><button class="ghost" data-unk="${C.name}:${t}">Remove from my calendar</button></div></div></article>`;
+  })}
   const rc=racingOn?ss:[];
   $('serList').innerHTML=(pre||rc.length)?pre+rc.map(s=>{
     const ev=S.events.filter(e=>e.series===s);
@@ -1102,7 +2507,7 @@ function renderSeries(){
       ${st?`<div class="champ"><span class="tr" aria-hidden="true">🏆</span><div><b>${esc(st.champ)}</b><span>${esc(st.season)} champion</span></div></div>
       <div class="stg"><div><h4>${esc(st.season+' final · '+st.dl)}</h4><ol>${st.d.map(li).join('')}</ol></div>${st.t?`<div><h4>${esc(st.season+' final · '+st.tl)}</h4><ol>${st.t.map(li).join('')}</ol></div>`:''}</div>`:''}
       <div class="scl">${ls.map(l=>`<a href="${esc(url(l.url))}" rel="noopener">${esc(l.label)} ↗</a>`).join('')}<span class="sp"></span><button class="ghost" data-unk="${esc(s)}">Remove from my calendar</button></div>
-    </div></article>`}).join('')+`<p class="srcn">${rc.length?"Racing standings are each series' final results from last season, checked in December 2026; 2027 standings replace them once the season starts. ":''}${S.sports.includes('nba')?'The NBA schedule is loaded through December 31 for now. ':''}*Prices may change.</p>`
+    </div></article>`}).join('')+`<p class="srcn">${rc.length?"Racing standings are each series' final results from last season, checked in December 2026; 2027 standings replace them once the season starts. ":''}${S.sports.includes('nba')?'The NBA schedule is loaded through December 31 for now. ':''}${S.sports.includes('nfl')?'NFL Week 18 times and playoff matchups are set by the NFL after Week 17. ':''}${S.sports.includes('mlb')?"MLB has each team's opening game and the league-wide dates so far; full team schedules come next. ":''}${S.sports.includes('soccer')?'Soccer kickoff times show as TBA until each league confirms them for TV, and later dates can still move. ':''}${S.sports.includes('tennis')?'Tennis dates are from the 2027 ATP and WTA calendars. ':''}*Prices may change.</p>`
     :`<p class="empty">You're not following anything yet. Pick some on the Discover tab.</p>`;
 }
 function openPm(){
@@ -1149,13 +2554,13 @@ $('evForm').addEventListener('submit',x=>{
   x.preventDefault();
   const d={series:$('fSeries').value.trim(),title:$('fTitle').value.trim(),date:$('fDate').value,time:$('fTime').value,watch:$('fWatch').value.trim(),watchUrl:$('fUrl').value.trim(),from:$('fFrom').value};
   if(editing&&editing.sessions&&d.date!==editing.date){const n=Math.round((parse(d.date)-parse(editing.date))/864e5);editing.sessions.forEach(s=>{s.d=addD(s.d,n)})}
-  if(editing&&editing.sessions&&d.time){const r=editing.sessions.filter(s=>/race|start|prix|tip-off|main card/i.test(s.n));if(r.length)r[r.length-1].t=d.time}
+  if(editing&&editing.sessions&&d.time){const r=editing.sessions.filter(s=>MAINRX.test(s.n));if(r.length)r[r.length-1].t=d.time}
   if($('fAll').checked&&d.series){const s=editing?editing.series:d.series,mw=myW(s);
     if(d.watchUrl){if(mw){mw.url=d.watchUrl;mw.label=d.watch||mw.label}else{const l={id:uid(),label:d.watch||'My watch link',url:d.watchUrl};(S.links[s]=S.links[s]||[]).push(l);S.wlink[s]=l.id}}
     else if(mw){S.links[s]=(S.links[s]||[]).filter(l=>l!==mw);if(!S.links[s].length)delete S.links[s];delete S.wlink[s]}
     d.watchUrl='';if(editing)d.watch=editing.watch;}
   else if(editing&&!editing.watchUrl&&myW(editing.series)&&d.watchUrl===myW(editing.series).url){d.watchUrl='';d.watch=editing.watch}
-  if(d.series&&d.series!=='NBA'&&d.series!=='UFC'&&!S.followed.includes(d.series))S.followed.push(d.series);
+  if(d.series&&!OTHER().includes(d.series)&&!S.followed.includes(d.series))S.followed.push(d.series);
   if(editing)Object.assign(editing,d);else S.events.push({id:uid(),...d,watched:false,rating:null});
   sel=d.date;view=parse(d.date);view.setDate(1);
   save();closeForm();render();
@@ -1179,7 +2584,7 @@ document.addEventListener('submit',x=>{
 $('linkForm').addEventListener('submit',x=>{
   x.preventDefault();
   const s=$('lSeries').value.trim();
-  if(s==='NBA'||s==='UFC'){const k=s.toLowerCase();if(!S.sports.includes(k))S.sports.push(k)}else if(!S.followed.includes(s)){S.followed.push(s);if(!S.sports.includes('racing'))S.sports.push('racing')}
+  if(OTHER().includes(s)){const k=nameToSport(s);if(k&&!S.sports.includes(k))S.sports.push(k);const g=Object.keys(SOC).find(l=>SOC[l].name===s);if(g&&!S.soc.leagues.includes(g))S.soc.leagues.push(g)}else if(!S.followed.includes(s)){S.followed.push(s);if(!S.sports.includes('racing'))S.sports.push('racing')}
   (S.links[s]=S.links[s]||[]).push({id:uid(),label:$('lLabel').value.trim(),url:$('lUrl').value.trim()});
   $('lLabel').value='';$('lUrl').value='';
   save();render();
@@ -1194,22 +2599,28 @@ document.addEventListener('click',x=>{
   if(b.classList.contains('obNext')){obNext();return}
   if(b.classList.contains('obBack')){obStep(obIdx-1);return}
   if(b.dataset.osp){const k=b.dataset.osp;sportSel.has(k)?sportSel.delete(k):sportSel.add(k);renderSportsGrid();return}
-  if(b.dataset.onba){const a=b.dataset.onba;nbaSel.has(a)?nbaSel.delete(a):nbaSel.add(a);renderNbaGrid();return}
-  if(b.id==='obNAll'){nbaSel=nbaSel.size===30?new Set():new Set(Object.keys(NBA));renderNbaGrid();return}
+  if(b.dataset.ot){const a=b.dataset.ot,s=teamSel[curT];s.has(a)?s.delete(a):s.add(a);renderTeamStep();return}
+  if(b.id==='obTAll'){const all=Object.keys(TS[curT].T);teamSel[curT]=teamSel[curT].size===all.length?new Set():new Set(all);renderTeamStep();return}
+  if(b.dataset.olg){const l=b.dataset.olg;lgSel.has(l)?lgSel.delete(l):lgSel.add(l);renderLgStep();return}
+  if(b.id==='obLAll'){lgSel=lgSel.size===Object.keys(SOC).length?new Set():new Set(Object.keys(SOC));renderLgStep();return}
+  if(b.dataset.om){const[l,t]=b.dataset.om.split('|');const s=stSel[l];s.has(t)?s.delete(t):s.add(t);renderMStep();return}
   if(b.id==='obX'){closeOb();return}
   if(b.id==='obAll'){obSel=obSel.size===allSeries().length?new Set():new Set(allSeries());renderObGrid();return}
   if(b.id==='seriesBtn'){setTab('series');scrollTo(0,0);return}
   if(b.id==='meBtn'){openPm();return}
-  if(b.dataset.pick){openPick();return}
-  if(b.dataset.pnba){const a=b.dataset.pnba;pickSel.has(a)?pickSel.delete(a):pickSel.add(a);renderPick();return}
-  if(b.id==='pickAll'){pickSel=pickSel.size===30?new Set():new Set(Object.keys(NBA));renderPick();return}
+  if(b.dataset.pick){openPick(b.dataset.pick==='1'?'nba':b.dataset.pick);return}
+  if(b.dataset.pt){const a=b.dataset.pt;pickSel.has(a)?pickSel.delete(a):pickSel.add(a);renderPick();return}
+  if(b.dataset.plg){const l=b.dataset.plg;pickLg.has(l)?pickLg.delete(l):pickLg.add(l);renderPick();return}
+  if(b.dataset.pst){const[l,t]=b.dataset.pst.split('|');const s=pickST[l];s.has(t)?s.delete(t):s.add(t);renderPick();return}
+  if(b.id==='pickAll'){const all=Object.keys(TS[pickSp].T);pickSel=pickSel.size===all.length?new Set():new Set(all);renderPick();return}
   if(b.id==='pickX'){closePick();return}
   if(b.id==='pickSave'){savePick();return}
   if(b.dataset.addsport){const k=b.dataset.addsport;if(!S.sports.includes(k))S.sports.push(k);save();render();toast(`${SPORTS[k].name} added to your calendar`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
-  if(b.dataset.folt){const t=b.dataset.folt;if(!S.sports.includes('nba'))S.sports.push('nba');if(!S.nbaTeams.includes(t))S.nbaTeams.push(t);save();render();toast(`${tname(t)} added to your calendar`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
   if(b.dataset.unk){const k=b.dataset.unk;let l=k;
     if(k==='UFC'){S.sports=S.sports.filter(x=>x!=='ufc')}
-    else if(k.startsWith('NBA:')){const t=k.slice(4);l=tname(t);S.nbaTeams=S.nbaTeams.filter(x=>x!==t);if(!S.nbaTeams.length)S.sports=S.sports.filter(x=>x!=='nba')}
+    else if(k==='Tennis'){S.sports=S.sports.filter(x=>x!=='tennis')}
+    else if(k.startsWith('SOC:')){const g=k.slice(4);l=SOC[g].name;S.soc.leagues=S.soc.leagues.filter(x=>x!==g);delete S.soc.teams[g];if(!S.soc.leagues.length)S.sports=S.sports.filter(x=>x!=='soccer')}
+    else if(TSK.some(sp=>k.startsWith(TS[sp].name+':'))){const sp=TSK.find(sp=>k.startsWith(TS[sp].name+':')),t=k.slice(TS[sp].name.length+1);l=TS[sp].T[t]?TS[sp].T[t][0]+' '+TS[sp].T[t][1]:t;S.teams[sp]=S.teams[sp].filter(x=>x!==t);if(!S.teams[sp].length)S.sports=S.sports.filter(x=>x!==sp)}
     else{S.followed=S.followed.filter(x=>x!==k)}
     S.hidden=S.hidden.filter(x=>x!==k);save();render();toast(`${l} moved to Discover`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
   if(b.dataset.fol){const s=b.dataset.fol;if(!S.sports.includes('racing'))S.sports.push('racing');if(!S.followed.includes(s))S.followed.push(s);S.hidden=S.hidden.filter(x=>x!==s);save();render();toast(`${s} added to your calendar`);$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000);return}
