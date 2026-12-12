@@ -6,11 +6,11 @@ It started as a tool for one race fan and is built to grow, with more series and
 
 ## What it does
 
-- **Welcome setup:** the first time you open it, it asks your name, then which sports you want: **NBA**, **NFL**, **MLB**, **Soccer**, **Tennis**, **UFC** and **Racing**. Each sport gets its own step: pick your NBA, NFL and MLB teams, pick soccer leagues and then (optionally) your teams, and pick your racing series. Tennis and UFC need no picks because every event is added. Your name personalizes the greeting, the countdown and your ratings.
+- **Welcome setup:** the first time you open it, it asks your name, then which sports you want: **NBA**, **NFL**, **MLB**, **Football**, **Tennis**, **UFC** and **Racing**. Each sport gets its own step: pick your NBA, NFL and MLB teams, pick soccer leagues and then (optionally) your teams, and pick your racing series. Tennis and UFC need no picks because every event is added. Your name personalizes the greeting, the countdown and your ratings.
 - **NBA:** your teams' games with tip-off times in Eastern time and the national TV channel (ABC, ESPN, NBC/Peacock, Prime Video), otherwise League Pass or local TV. The 2026–27 schedule is currently loaded through December 31.
 - **NFL:** the rest of the 2026 regular season with kickoff times and channels (from [nflverse/nfldata](https://github.com/nflverse/nfldata)), plus the playoff rounds and Super Bowl LXI.
 - **MLB:** each team's 2027 opening game and league-wide dates (Spring Training, Opening Night, Home Run Derby, All-Star Game). Full team schedules are still to come.
-- **Soccer:** Premier League, La Liga, Serie A, Bundesliga and Ligue 1 fixtures (from [openfootball/football.json](https://github.com/openfootball/football.json)) and the Champions League and Europa League (from uefa.com), all in Eastern time. A league with no teams picked shows every match.
+- **Football (soccer):** Premier League, La Liga, Serie A, Bundesliga and Ligue 1 fixtures (from [openfootball/football.json](https://github.com/openfootball/football.json)) and the Champions League and Europa League (from uefa.com), all in Eastern time. A league with no teams picked shows every match.
 - **Tennis:** the 2027 Grand Slams, ATP Masters 1000, WTA 1000 and both season Finals.
 - **UFC:** every upcoming numbered event and Fight Night with early prelims, prelims and main card times when announced, streaming on Paramount+.
 - **Profile:** the person icon in the top right lets you change your name, see your quick stats, or redo the welcome setup.
@@ -74,7 +74,8 @@ img/         one wide photo per racing series, used on the welcome and Discover 
 img/sq/      square crops of the same photos, used on the My events cards
 img/nba/     NBA team logos (one per team code, white square tiles)
 img/nfl/     NFL team logos (one per team code, white square tiles)
-img/sport/   sport logos for the setup and Discover cards (nba.jpg, nfl.jpg)
+img/sport/   sport logos for the setup and Discover cards (nba, nfl, mlb, soccer = Football, tennis, ufc)
+img/sport/sq/ square sport logos for the My events cards (ufc, tennis)
 README.md    this file
 ```
 

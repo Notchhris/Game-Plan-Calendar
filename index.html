@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Game Plan Calendar</title>
-<meta name="claude:search" content="Game Plan Calendar, a personal sports calendar for NBA, NFL and MLB teams, soccer leagues, tennis majors, UFC cards and ten racing series, with filters and where to watch. Pick a day to see what is on and where to watch it, save links for each sport or league, tick events off as watched and rate them from 1 to 10. Bold red and white look on a black background with a month grid beside a day panel. Like a sports TV guide or game-day planner.">
+<meta name="claude:search" content="Game Plan Calendar, a personal sports calendar for NBA, NFL and MLB teams, football (soccer) leagues, tennis majors, UFC cards and ten racing series, with filters and where to watch. Pick a day to see what is on and where to watch it, save links for each sport or league, tick events off as watched and rate them from 1 to 10. Bold red and white look on a black background with a month grid beside a day panel. Like a sports TV guide or game-day planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -460,9 +460,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
     </section>
     <section id="obL" hidden>
       <p class="obs obstep"></p>
-      <h2 id="obLT">Which soccer leagues do you follow?</h2>
+      <h2 id="obLT">Which football leagues do you follow?</h2>
       <p>Pick leagues first. Next, you can narrow each one down to your teams.</p>
-      <div id="obLGrid" class="obg" role="group" aria-label="Soccer leagues"></div>
+      <div id="obLGrid" class="obg" role="group" aria-label="Football leagues"></div>
       <div class="obbar"><button id="obLAll">Select all</button><span class="sp"></span><button class="obBack">Back</button><button class="primary obNext" id="obLn">Next</button></div>
     </section>
     <section id="obM" hidden>
@@ -764,7 +764,7 @@ function obStep(i){
   const nm=$('obName').value.trim();
   if(st[obIdx]==='obS'){$('obST').textContent=`What do you want on your calendar, ${nm}?`;renderSportsGrid()}
   if(cur==='obT'){curT=arg;$('obTT').textContent=`Which ${TS[arg].name} teams do you follow, ${nm}?`;renderTeamStep()}
-  if(cur==='obL'){$('obLT').textContent=`Which soccer leagues do you follow, ${nm}?`;renderLgStep()}
+  if(cur==='obL'){$('obLT').textContent=`Which football leagues do you follow, ${nm}?`;renderLgStep()}
   if(cur==='obM'){$('obMT').textContent=`Any favorite teams, ${nm}?`;renderMStep()}
   if(st[obIdx]==='ob2'){$('ob2T').textContent=`Which racing series do you follow, ${nm}?`;renderObGrid()}
   $('ob').scrollTo(0,0);
@@ -775,7 +775,7 @@ function obLabels(){const st=obSteps();
 function obNext(){const st=obSteps();if(obIdx>=st.length-1&&st[obIdx]!=='ob1')finishOb();else obStep(obIdx+1)}
 const ph=(label,big)=>`<span class="ph">${big?`<b>${esc(big)}</b>`:esc(label||'Image coming soon')}</span>`;
 function renderSportsGrid(){
-  $('obSGrid').innerHTML=SORDER.map(k=>{const s=SPORTS[k];return `<button class="obsc" style="--c:${s.c}" data-osp="${k}" aria-pressed="${sportSel.has(k)}">${SPIC.includes(k)?spic(k):ph()}<span class="ck">✓</span><span class="nm">${esc(s.name)}</span><span class="ds">${esc(s.desc)}</span><span class="tag">${esc(s.tag)}</span></button>`}).join('');
+  $('obSGrid').innerHTML=SORDER.map(k=>{const s=SPORTS[k];return `<button class="obsc" style="--c:${s.c}" data-osp="${k}" aria-pressed="${sportSel.has(k)}">${k==='racing'?`<span class="art">${pic('Formula 1')}</span>`:SPIC.includes(k)?spic(k):ph()}<span class="ck">✓</span><span class="nm">${esc(s.name)}</span><span class="ds">${esc(s.desc)}</span><span class="tag">${esc(s.tag)}</span></button>`}).join('');
   $('obSn').disabled=!sportSel.size;obLabels();
 }
 const teamGrid=(sp,set,attr)=>TS[sp].g.map(([g,gl])=>`<h3 class="conf">${gl}</h3><div class="nbag">${Object.entries(TS[sp].T).filter(([,v])=>v[2]===g).sort((a,b)=>(a[1][0]+a[1][1]).localeCompare(b[1][0]+b[1][1])).map(([a,v])=>`<button class="obsc" style="--c:${v[3]}" ${attr}="${a}" aria-pressed="${set.has(a)}">${tpic(sp,a)}<span class="ck">✓</span><span class="nm">${esc(v[0]+' '+v[1])}</span></button>`).join('')}</div>`).join('');
@@ -793,17 +793,17 @@ function openPick(sp){pickSp=sp||'nba';
   renderPick();$('pick').hidden=false;document.body.style.overflow='hidden'}
 function renderPick(){
   const soc=pickSp==='soccer',on=S.sports.includes(pickSp);
-  $('pickT').textContent=soc?'Choose your soccer leagues and teams':`Choose your ${TS[pickSp].name} teams`;
+  $('pickT').textContent=soc?'Choose your football leagues and teams':`Choose your ${TS[pickSp].name} teams`;
   $('pickSub').textContent=soc?'Pick leagues, then optionally your teams. A league with no teams picked shows every match.':"Only your teams' games go on the calendar.";
   $('pickAll').hidden=soc;$('pickLg').hidden=!soc;
   if(soc){$('pickLg').innerHTML=Object.keys(SOC).map(l=>`<button class="fchip${pickLg.has(l)?'':' off'}" style="--c:${SOC[l].c}" data-plg="${l}" aria-pressed="${pickLg.has(l)}">${esc(SOC[l].name)}</button>`).join('');
     $('pickGrid').innerHTML=socTeamGrid(Object.keys(SOC).filter(l=>pickLg.has(l)),pickST,'data-pst')||'<p class="ratel">Pick at least one league above.</p>';
-    $('pickSave').disabled=!pickLg.size&&!on;$('pickSave').textContent=pickLg.size?`Save ${pickLg.size} league${pickLg.size===1?'':'s'}`:'Remove soccer';return}
+    $('pickSave').disabled=!pickLg.size&&!on;$('pickSave').textContent=pickLg.size?`Save ${pickLg.size} league${pickLg.size===1?'':'s'}`:'Remove football';return}
   const n=Object.keys(TS[pickSp].T).length;
   $('pickGrid').innerHTML=teamGrid(pickSp,pickSel,'data-pt');$('pickSave').disabled=!pickSel.size&&!on;$('pickAll').textContent=pickSel.size===n?'Clear all':'Select all';$('pickSave').textContent=pickSel.size?`Save ${pickSel.size} team${pickSel.size===1?'':'s'}`:`Remove ${TS[pickSp].name}`}
 function closePick(){$('pick').hidden=true;document.body.style.overflow=''}
 function savePick(){
-  const sp=pickSp,soc=sp==='soccer',any=soc?pickLg.size:pickSel.size,nm=soc?'Soccer':TS[sp].name;
+  const sp=pickSp,soc=sp==='soccer',any=soc?pickLg.size:pickSel.size,nm=soc?'Football':TS[sp].name;
   if(soc){S.soc={leagues:Object.keys(SOC).filter(l=>pickLg.has(l)),teams:{}};for(const l of S.soc.leagues)if(pickST[l].size)S.soc.teams[l]=[...pickST[l]];S.hidden=S.hidden.filter(k=>!k.startsWith('SOC:')||pickLg.has(k.slice(4)))}
   else{S.teams[sp]=[...pickSel];S.hidden=S.hidden.filter(k=>!k.startsWith(nm+':')||pickSel.has(k.slice(nm.length+1)))}
   if(any){if(!S.sports.includes(sp))S.sports.push(sp)}else S.sports=S.sports.filter(x=>x!==sp);
@@ -843,7 +843,7 @@ const SPORTS={
 nba:{name:'NBA',c:'#1d428a',desc:"Pick your teams and get every game, tip-off time and where it's on.",tag:'You choose your teams next'},
 nfl:{name:'NFL',c:'#2a5bd7',desc:'Pick your teams and get every game, kickoff time and channel, plus the playoffs and Super Bowl.',tag:'You choose your teams next'},
 mlb:{name:'MLB',c:'#0f8a5f',desc:'Pick your teams for the 2027 season, from Opening Day to the All-Star Game.',tag:'You choose your teams next'},
-soccer:{name:'Soccer',c:'#7b3fe4',desc:'Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Champions League and Europa League.',tag:'You choose leagues, then teams'},
+soccer:{name:'Football',c:'#7b3fe4',desc:'Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Champions League and Europa League.',tag:'You choose leagues, then teams'},
 tennis:{name:'Tennis',c:'#b8c41a',desc:'The four Grand Slams, every ATP Masters 1000 and WTA 1000, and the season-ending Finals.',tag:'No picks needed: every event is added'},
 ufc:{name:'UFC',c:'#d20a0a',desc:'Every numbered event and Fight Night, with start times and where to watch.',tag:'No picks needed: every card is added'},
 racing:{name:'Racing',c:'#e10600',desc:'Formula 1, NASCAR, MotoGP, IndyCar and 6 more series, with sessions and standings.',tag:'You choose your series next'}
@@ -1026,7 +1026,8 @@ mlb:{name:'MLB',T:MLB,g:[['AL','American League'],['NL','National League']],u:'h
 };
 const TSK=Object.keys(TS);
 // Sport card images supplied by the user: img/sport/<key>.jpg
-const SPIC=['nba','nfl'];
+const SPIC=['nba','nfl','mlb','soccer','tennis','ufc'],SPSQ=['ufc','tennis'];
+const spsq=k=>SPSQ.includes(k)?`<span class="ph lg sq"><img src="img/sport/sq/${k}.jpg" alt="${esc(SPORTS[k].name)} logo" loading="lazy"></span>`:ph('Logo coming soon').replace('class="ph"','class="ph sq"');
 const spic=k=>SPIC.includes(k)?`<span class="ph lg"><img src="img/sport/${k}.jpg" alt="${esc(SPORTS[k].name)} logo" loading="lazy"></span>`:ph('Logo coming soon');
 // Team logos supplied by the user: img/<sport>/<CODE>.jpg (white tiles). Add a code here when its file is added.
 const LOGOS={nba:Object.keys(NBA),nfl:Object.keys(NFL),mlb:[]};
@@ -2468,7 +2469,7 @@ function renderSeries(){
   if(S.sports.includes('ufc')){
     const ev=S.events.filter(e=>e.sport==='ufc');const up=ev.filter(e=>e.date>=T).sort((a,b)=>a.date.localeCompare(b.date));
     const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);const mc=e=>{const s=(e.sessions||[]).find(s=>/main card/i.test(s.n));return s&&s.t?fmtTime(s.t):'Time TBA'};
-    pre+=`<article class="sc" style="--c:${col('UFC')}">${ph('Logo coming soon').replace('class="ph"','class="ph sq"')}<div class="bd"><h3>UFC</h3><p class="ds">${esc(SPORTS.ufc.desc)}</p>
+    pre+=`<article class="sc" style="--c:${col('UFC')}">${spsq('ufc')}<div class="bd"><h3>UFC</h3><p class="ds">${esc(SPORTS.ufc.desc)}</p>
       <div class="facts"><div><b>${up.length}</b><span>Upcoming cards</span></div><div><b>${up[0]?esc(fmtShort(up[0].date)):'–'}</b><span>${up[0]?esc('Next: '+up[0].title):'Next card'}</span></div><div><b>${w.length}${r.length?' · '+avgOf(r):''}</b><span>${r.length?'Watched · your average':'Cards you watched'}</span></div><div><b style="font-size:19px">Paramount+</b><span>${esc(priceFor('Paramount+'))}*</span></div></div></div><div class="bd2">
       <h4>Upcoming cards</h4><ol class="ulist">${up.map(e=>`<li><span class="d">${esc(fmtShort(e.date))}</span><span>${esc(e.title)}<span class="m">${esc(e.venue||'')}</span></span><span class="t">Main card ${esc(mc(e))}</span></li>`).join('')}</ol>
       <div class="scl"><a href="https://www.ufc.com/events" rel="noopener">Official site ↗</a><span class="sp"></span><button class="ghost" data-unk="UFC">Remove from my calendar</button></div></div></article>`;
@@ -2478,7 +2479,7 @@ function renderSeries(){
   if(S.sports.includes('tennis')){
     const ev=S.events.filter(e=>e.sport==='tennis');const up=ev.filter(e=>e.date>=T).sort((a,b)=>span(a)[0].localeCompare(span(b)[0]));const w=ev.filter(e=>e.watched),r=w.filter(e=>e.rating);
     const dr=e=>{const[a,b]=span(e);return a===b?fmtShort(a):fmtShort(a)+' – '+fmtShort(b)};
-    pre+=`<article class="sc" style="--c:${col('Tennis')}">${ph('Logo coming soon').replace('class="ph"','class="ph sq"')}<div class="bd"><h3>Tennis</h3><p class="ds">${esc(SPORTS.tennis.desc)}</p>
+    pre+=`<article class="sc" style="--c:${col('Tennis')}">${spsq('tennis')}<div class="bd"><h3>Tennis</h3><p class="ds">${esc(SPORTS.tennis.desc)}</p>
       <div class="facts"><div><b>${up.length}</b><span>Events in 2027</span></div><div><b>${up[0]?esc(fmtShort(span(up[0])[0])):'–'}</b><span>${up[0]?esc('Next: '+up[0].title):'Next event'}</span></div>${wFact(w,r,'Events you watched')}${tvFact(up[0]&&up[0].watch)}</div></div><div class="bd2">
       <h4>2027 events</h4><ol class="ulist">${up.map(e=>`<li><span class="d">${esc(dr(e))}</span><span>${esc(e.title)}<span class="m">${esc(e.venue||'')}</span></span><span class="t">${esc(e.watch)}</span></li>`).join('')}</ol>
       <div class="scl"><a href="https://www.atptour.com/en/tournaments" rel="noopener">ATP calendar ↗</a><a href="https://www.wtatennis.com/tournaments" rel="noopener">WTA calendar ↗</a><span class="sp"></span><button class="ghost" data-unk="Tennis">Remove from my calendar</button></div></div></article>`;
@@ -2489,7 +2490,7 @@ function renderSeries(){
     pre+=`<article class="sc" style="--c:${L.c}">${ph('Logo coming soon').replace('class="ph"','class="ph sq"')}<div class="bd"><h3>${esc(L.name)}</h3><p class="ds">${esc(L.desc)} ${tp.length?'Your teams: '+esc(tp.join(', '))+'.':'Every match is on your calendar.'}</p>
       <div class="facts"><div><b>${up.filter(e=>!e.all).length}</b><span>Upcoming matches</span></div><div><b>${up[0]?esc(fmtShort(span(up[0])[0])):'–'}</b><span>${up[0]?esc('Next: '+up[0].title):'Next match'}</span></div>${wFact(w,r,'Matches you watched')}${tvFact(L.watch)}</div></div><div class="bd2">
       <h4>Next matches</h4><ol class="ulist">${up.slice(0,6).map(e=>`<li><span class="d">${esc(fmtShort(span(e)[0]))}</span><span>${esc(e.title)}<span class="m">${esc(e.watch)}</span></span><span class="t">${e.all?'':esc(e.time?fmtTime(e.time):'Time TBA')}</span></li>`).join('')||'<li><span></span><span class="m">No matches left this season.</span><span></span></li>'}</ol>
-      <div class="scl"><a href="${esc(L.u)}" rel="noopener">Official site ↗</a><button class="ghost" data-pick="soccer">Change soccer picks</button><span class="sp"></span><button class="ghost" data-unk="SOC:${l}">Remove from my calendar</button></div></div></article>`;
+      <div class="scl"><a href="${esc(L.u)}" rel="noopener">Official site ↗</a><button class="ghost" data-pick="soccer">Change football picks</button><span class="sp"></span><button class="ghost" data-unk="SOC:${l}">Remove from my calendar</button></div></div></article>`;
   });
   for(const sp of TSK)if(S.sports.includes(sp)){const C=TS[sp];S.teams[sp].slice().sort((a,b)=>(C.T[a][0]+C.T[a][1]).localeCompare(C.T[b][0]+C.T[b][1])).forEach(t=>{
     const v=C.T[t];const ev=S.events.filter(e=>e.sport===sp&&(e.home===t||e.away===t));const gl=(C.g.find(g=>g[0]===v[2])||[])[1]||v[2];
@@ -2515,7 +2516,7 @@ function renderSeries(){
       ${st?`<div class="champ"><span class="tr" aria-hidden="true">🏆</span><div><b>${esc(st.champ)}</b><span>${esc(st.season)} champion</span></div></div>
       <div class="stg"><div><h4>${esc(st.season+' final · '+st.dl)}</h4><ol>${st.d.map(li).join('')}</ol></div>${st.t?`<div><h4>${esc(st.season+' final · '+st.tl)}</h4><ol>${st.t.map(li).join('')}</ol></div>`:''}</div>`:''}
       <div class="scl">${ls.map(l=>`<a href="${esc(url(l.url))}" rel="noopener">${esc(l.label)} ↗</a>`).join('')}<span class="sp"></span><button class="ghost" data-unk="${esc(s)}">Remove from my calendar</button></div>
-    </div></article>`}).join('')+`<p class="srcn">${rc.length?"Racing standings are each series' final results from last season, checked in December 2026; 2027 standings replace them once the season starts. ":''}${S.sports.includes('nba')?'The NBA schedule is loaded through December 31 for now. ':''}${S.sports.includes('nfl')?'NFL Week 18 times and playoff matchups are set by the NFL after Week 17. ':''}${S.sports.includes('mlb')?"MLB has each team's opening game and the league-wide dates so far; full team schedules come next. ":''}${S.sports.includes('soccer')?'Soccer kickoff times show as TBA until each league confirms them for TV, and later dates can still move. ':''}${S.sports.includes('tennis')?'Tennis dates are from the 2027 ATP and WTA calendars. ':''}*Prices may change.</p>`
+    </div></article>`}).join('')+`<p class="srcn">${rc.length?"Racing standings are each series' final results from last season, checked in December 2026; 2027 standings replace them once the season starts. ":''}${S.sports.includes('nba')?'The NBA schedule is loaded through December 31 for now. ':''}${S.sports.includes('nfl')?'NFL Week 18 times and playoff matchups are set by the NFL after Week 17. ':''}${S.sports.includes('mlb')?"MLB has each team's opening game and the league-wide dates so far; full team schedules come next. ":''}${S.sports.includes('soccer')?'Football kickoff times show as TBA until each league confirms them for TV, and later dates can still move. ':''}${S.sports.includes('tennis')?'Tennis dates are from the 2027 ATP and WTA calendars. ':''}*Prices may change.</p>`
     :`<p class="empty">You're not following anything yet. Pick some on the Discover tab.</p>`;
 }
 function openPm(){
