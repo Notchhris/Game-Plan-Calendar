@@ -30,7 +30,7 @@ Your watched races, ratings, typed-in times and links are saved in your browser'
 
 Most series publish exact session times only a few weeks before each event. Every **Wednesday** (a quiet day between race weekends), the official series sites are checked for newly published times. Any new ones are converted to US Eastern time and added to the `OFFICIAL` list near the top of the script in `index.html`.
 
-Official times only fill in sessions that still say TBA. They never touch your ratings, watched races or notes.
+When official times arrive for a race, they replace that race's placeholder session list, including any times you typed in for it. Your ratings, watched races and links are never touched.
 
 To add times by hand, add an entry to `OFFICIAL`:
 
