@@ -6,6 +6,7 @@ It started as a tool for one race fan. If other people find it useful, even bett
 
 ## What it does
 
+- **Welcome setup:** the first time you open it, it asks your name and which series you follow, then shows a calendar with only those series. Your name personalizes the greeting, the countdown and your ratings. Change it any time with **My series**.
 - **2027 season, ten series:** Formula 1, NASCAR Cup, MotoGP, IndyCar, WEC, Formula E, WRC, IMSA, WorldSBK and Supercars, taken from each series' official calendar (185 races).
 - **Month calendar:** race weekends show as colored bars across every day they run. The race day is solid and practice days are lighter.
 - **Day view:** click a day to see every event that's on and each session (practice, qualifying, sprint, race) with its start time. When official times aren't out yet, they show "TBA", and you can type one in yourself.

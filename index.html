@@ -30,13 +30,15 @@ header h1{font-size:clamp(34px,6vw,52px)}
 header h1 span{color:#000}
 header p{margin:2px 0 0;color:#fff}
 header .primary{background:#fff;color:var(--red);border-color:#fff}
+header .hbtn{background:transparent;color:#fff;border-color:rgb(255 255 255/.6)}
 header .sp{flex:1}
 .flag{height:14px;background:repeating-conic-gradient(#141414 0 25%,#fff 0 50%) 0 0/14px 14px;}
 </style>
 <header>
   <div class="wrap">
-    <div><h1>Race <span>calendar</span></h1><p>What's on, where to watch it, and how good it was.</p></div>
+    <div><h1>Race <span>calendar</span></h1><p id="greet">What's on, where to watch it, and how good it was.</p></div>
     <span class="sp"></span>
+    <button class="hbtn" id="profileBtn">My series</button>
     <button class="primary" id="addBtn">+ Add race</button>
   </div>
   <div class="flag"></div>
@@ -260,6 +262,48 @@ footer .b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
     <div class="b"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit">Save race</button></div>
   </form>
 </div>
+<style>
+#ob{position:fixed;inset:0;z-index:20;background:#000;overflow:auto;display:flex;flex-direction:column}
+#ob[hidden]{display:none}
+.obh{background:var(--red);color:#fff}
+.obh .wrap{padding-block:18px}
+.obh h1{font-size:clamp(30px,5vw,44px)}
+.obh h1 span{color:#000}
+.obb{flex:1;display:grid;place-items:start center;padding:32px 16px 48px}
+.obc{width:min(680px,100%)}
+.obs{font-size:14px;font-weight:600;color:var(--redink);margin:0 0 6px}
+.obc h2{font-size:clamp(32px,5vw,46px);margin-bottom:8px}
+.obc>section>p{color:var(--mute);margin:0 0 18px}
+#obName{font-size:20px;min-height:56px;padding:0 14px}
+.obbar{display:flex;gap:8px;align-items:center;margin-top:20px;flex-wrap:wrap}
+.obbar .sp{flex:1}
+.obbar .primary{min-width:140px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.obg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.obsc{display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left;min-height:60px;border-left:6px solid var(--c);font-size:17px}
+.obsc .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:15px;color:transparent;flex:none}
+.obsc[aria-pressed=true]{background:var(--soft);border-color:var(--c)}
+.obsc[aria-pressed=true] .ck{background:var(--c);border-color:var(--c);color:#fff}
+</style>
+<div id="ob" hidden role="dialog" aria-modal="true" aria-labelledby="obT">
+  <div class="obh"><div class="wrap"><h1>Race <span>calendar</span></h1></div><div class="flag"></div></div>
+  <div class="obb"><div class="obc">
+    <section id="ob1">
+      <p class="obs">Step 1 of 2</p>
+      <h2 id="obT">Welcome to your race calendar</h2>
+      <p>What should we call you?</p>
+      <input id="obName" maxlength="30" placeholder="Your name" autocomplete="given-name" aria-label="Your name">
+      <div class="obbar"><button id="obX" hidden>Cancel</button><span class="sp"></span><button class="primary" id="ob1n" disabled>Next</button></div>
+    </section>
+    <section id="ob2" hidden>
+      <p class="obs">Step 2 of 2</p>
+      <h2 id="ob2T">Which series do you follow?</h2>
+      <p>Pick the ones you want on your calendar. You can change this any time.</p>
+      <div class="obg" id="obGrid" role="group" aria-label="Racing series"></div>
+      <div class="obbar"><button id="obAll">Select all</button><span class="sp"></span><button id="ob2b">Back</button><button class="primary" id="ob2n">Show my calendar</button></div>
+    </section>
+  </div></div>
+</div>
 <div id="toast" hidden><span id="tMsg"></span><button id="undo">Undo</button></div>
 <datalist id="seriesList"></datalist>
 
@@ -460,7 +504,7 @@ function renderWatched(){
   const lr=list.filter(e=>e.rating);
   const best=lr.slice().sort((a,b)=>b.rating-a.rating)[0],worst=lr.slice().sort((a,b)=>a.rating-b.rating)[0];
   const c=wSel?col(wSel):'var(--red)';
-  $('wBig').innerHTML=`<div style="--c:${c}"><b>${avgOf(lr)}</b><span>Average rating · ${esc(wSel||'all series')}</span></div><div style="--c:${c}"><b>${list.length}</b><span>Races watched · ${lr.length} rated</span></div><div style="--c:${c}"><b>${best?best.rating+(worst&&worst!==best?' / '+worst.rating:''):'–'}</b><span>${best?esc('Best: '+best.title)+(worst&&worst!==best?esc(' · Lowest: '+worst.title):''):'Best and lowest rating'}</span></div>`;
+  $('wBig').innerHTML=`<div style="--c:${c}"><b>${avgOf(lr)}</b><span>${uname()?esc(uname())+'\'s average':'Average rating'} · ${esc(wSel||'all series')}</span></div><div style="--c:${c}"><b>${list.length}</b><span>Races watched · ${lr.length} rated</span></div><div style="--c:${c}"><b>${best?best.rating+(worst&&worst!==best?' / '+worst.rating:''):'–'}</b><span>${best?esc('Best: '+best.title)+(worst&&worst!==best?esc(' · Lowest: '+worst.title):''):'Best and lowest rating'}</span></div>`;
   const groups={};w.forEach(e=>(groups[e.series]=groups[e.series]||[]).push(e));
   const ss=Object.keys(groups).sort((a,b)=>(+avgOf(groups[b].filter(e=>e.rating))||0)-(+avgOf(groups[a].filter(e=>e.rating))||0));
   $('wSeries').innerHTML=ss.length?ss.map(s=>{const g=groups[s],r=g.filter(e=>e.rating),a=avgOf(r);return `<button class="scard" style="--c:${col(s)}" data-ws="${esc(s)}" aria-pressed="${wSel===s}"><span class="nm">${esc(s)}</span><b>${a}</b><span class="bar"><i style="width:${r.length?a*10:0}%"></i></span><span class="m">${g.length} watched · ${r.length} rated</span></button>`}).join(''):'<p class="empty">Tick "Watched" on a race in the calendar and it will show up here.</p>';
@@ -488,10 +532,43 @@ function tickCd(){
   let big;
   if(n.tba){const days=Math.round((n.dt-parse(T))/864e5);big=days<=0?'Today':days===1?'Tomorrow':`${days} days`}
   else{let s=Math.max(0,Math.floor((n.dt-new Date())/1e3));const d=Math.floor(s/86400);s%=86400;const hr=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;big=`${d?d+'d ':''}${pad(hr)}h ${pad(m)}m ${pad(s)}s`}
-  el.innerHTML=`<span class="cl">Next up · ${esc(n.e.series)}</span><b>${big}</b><span class="ct">${esc(n.e.title)} · ${esc(n.s.n)}</span><span class="cw">${esc(fmtShort(n.s.d))} · ${n.tba?'time TBA':esc(fmtTime(n.s.t))}</span>`;
+  el.innerHTML=`<span class="cl">Next up${uname()?' for '+esc(uname()):''} · ${esc(n.e.series)}</span><b>${big}</b><span class="ct">${esc(n.e.title)} · ${esc(n.s.n)}</span><span class="cw">${esc(fmtShort(n.s.d))} · ${n.tba?'time TBA':esc(fmtTime(n.s.t))}</span>`;
 }
 setInterval(tickCd,1000);
-function render(){tickCd();renderFilters();renderCal();renderDay();renderLower();renderWatched();}
+let obSel=new Set();
+const uname=()=>(S.user&&S.user.name)||'';
+function openOb(){
+  $('obName').value=uname();
+  obSel=new Set(allSeries().filter(s=>!S.hidden.includes(s)));
+  $('obX').hidden=!S.onboarded;
+  obStep(1);$('ob').hidden=false;document.body.style.overflow='hidden';
+  $('ob1n').disabled=!$('obName').value.trim();$('obName').focus();
+}
+function obStep(n){
+  $('ob1').hidden=n!==1;$('ob2').hidden=n!==2;
+  if(n===2){$('ob2T').textContent=`Which series do you follow, ${$('obName').value.trim()}?`;renderObGrid()}
+}
+function renderObGrid(){
+  const ss=allSeries();
+  $('obGrid').innerHTML=ss.map(s=>`<button class="obsc" style="--c:${col(s)}" data-obs="${esc(s)}" aria-pressed="${obSel.has(s)}">${esc(s)}<span class="ck">✓</span></button>`).join('');
+  $('ob2n').disabled=!obSel.size;
+  $('obAll').textContent=obSel.size===ss.length?'Clear all':'Select all';
+}
+function closeOb(){$('ob').hidden=true;document.body.style.overflow=''}
+function finishOb(){
+  S.user={name:$('obName').value.trim()};
+  S.hidden=allSeries().filter(s=>!obSel.has(s));
+  S.onboarded=true;save();closeOb();
+  if(tab!=='cal')setTab('cal');render();scrollTo(0,0);
+}
+function personalize(){
+  const n=uname();
+  $('greet').textContent=n?`Hi ${n}! Here's what's on, where to watch it, and how good it was.`:"What's on, where to watch it, and how good it was.";
+  document.title=n?`${n}'s race calendar`:'Race calendar';
+}
+$('obName').addEventListener('input',()=>{$('ob1n').disabled=!$('obName').value.trim()});
+$('obName').addEventListener('keydown',x=>{if(x.key==='Enter'&&$('obName').value.trim())obStep(2)});
+function render(){personalize();tickCd();renderFilters();renderCal();renderDay();renderLower();renderWatched();}
 
 let editing=null;
 function openForm(e,date){
@@ -538,6 +615,13 @@ document.addEventListener('click',x=>{
   const find=id=>S.events.find(e=>e.id===id);
   if(b.dataset.rs){const t=S.trash.find(e=>e.id===b.dataset.rs);if(t){S.trash=S.trash.filter(e=>e!==t);S.events.push(t);save();render();toast('Race restored');$('undo').hidden=true;setTimeout(()=>{$('undo').hidden=false},6000)}return}
   if(b.id==='moreLinks'){linksAll=!linksAll;renderLower();return}
+  if(b.dataset.obs!==undefined){const s=b.dataset.obs;obSel.has(s)?obSel.delete(s):obSel.add(s);renderObGrid();return}
+  if(b.id==='ob1n'){obStep(2);return}
+  if(b.id==='ob2b'){obStep(1);return}
+  if(b.id==='ob2n'){finishOb();return}
+  if(b.id==='obX'){closeOb();return}
+  if(b.id==='obAll'){obSel=obSel.size===allSeries().length?new Set():new Set(allSeries());renderObGrid();return}
+  if(b.id==='profileBtn'){openOb();return}
   if(b.dataset.tab){setTab(b.dataset.tab);return}
   if(b.dataset.ws!==undefined){wSel=wSel===b.dataset.ws?null:b.dataset.ws;renderWatched();return}
   if(b.dataset.f){const s=b.dataset.f;S.hidden=S.hidden.includes(s)?S.hidden.filter(x=>x!==s):[...S.hidden,s];save();render();return}
@@ -561,6 +645,7 @@ $('loadBk').addEventListener('click',()=>{try{const d=JSON.parse($('bk').value);
 
 render();
 if(location.hash==='#watched')setTab('watched');
+if(!S.onboarded)openOb();
 addEventListener('hashchange',()=>setTab(location.hash==='#watched'?'watched':'cal'));
 }
 </script>
