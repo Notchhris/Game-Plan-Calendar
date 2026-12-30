@@ -546,7 +546,9 @@ const OFFICIAL={
 '2027-02-06|Austin E-Prix (COTA)':[['Practice 1','2027-02-05','17:15'],['Practice 2','2027-02-06','08:30'],['Qualifying','2027-02-06','11:00'],['E-Prix','2027-02-06','16:00']],
 '2027-02-13|The Clash at Daytona':[['Race','2027-02-13','20:00']],
 '2027-02-18|Duel at Daytona':[['Daytona 500 qualifying','2027-02-17','20:00'],['Duels','2027-02-18','19:00']],
-'2027-02-21|Daytona 500':[['Race','2027-02-21','14:30']]
+'2027-02-21|Daytona 500':[['Race','2027-02-21','14:30']],
+'2027-03-07|Grand Prix of St. Petersburg':[['Practice 1','2027-03-05',''],['Practice 2','2027-03-06',''],['Qualifying','2027-03-06',''],['Final Practice','2027-03-06',''],['Race (FOX coverage starts)','2027-03-07','12:00']],
+'2027-03-13|Phoenix Raceway':[['Practice 1','2027-03-11',''],['Practice 2','2027-03-12',''],['Qualifying','2027-03-12',''],['Final Practice','2027-03-12',''],['Race (FOX coverage starts)','2027-03-13','21:00']]
 };
 const span=e=>e.sessions&&e.sessions.length?[e.sessions.reduce((a,s)=>s.d<a?s.d:a,e.date),e.sessions.reduce((a,s)=>s.d>a?s.d:a,e.date)]:[e.from&&e.from<e.date?e.from:e.date,e.date];
 // US monthly prices, checked December 2026. They change often.
@@ -2620,7 +2622,17 @@ const UPD={
 'soc-seriea-2027-01-24-4-13':{time:'09:00'},
 'soc-seriea-2027-01-24-6-0':{time:'12:00'},
 'soc-seriea-2027-01-24-9-3':{time:'14:45'},
-'soc-seriea-2027-01-24-12-10':{date:'2027-01-25',time:'14:45'}
+'soc-seriea-2027-01-24-12-10':{date:'2027-01-25',time:'14:45'},
+'soc-laliga-2027-01-17-9-7':{date:'2027-01-15',time:'15:00'},
+'soc-laliga-2027-01-17-19-0':{date:'2027-01-16',time:'08:00'},
+'soc-laliga-2027-01-17-2-16':{date:'2027-01-16',time:'10:15'},
+'soc-laliga-2027-01-17-14-5':{date:'2027-01-16',time:'12:30'},
+'soc-laliga-2027-01-17-10-15':{date:'2027-01-16',time:'15:00'},
+'soc-laliga-2027-01-17-8-1':{time:'08:00'},
+'soc-laliga-2027-01-17-3-6':{time:'10:15'},
+'soc-laliga-2027-01-17-13-17':{time:'12:30'},
+'soc-laliga-2027-01-17-4-18':{time:'15:00'},
+'soc-laliga-2027-01-17-12-11':{date:'2027-01-18',time:'15:00'}
 };
 S.upd=S.upd||{};
 for(const[id,u]of Object.entries(UPD)){const sig=JSON.stringify(u);if(S.upd[id]===sig)continue;let e=S.events.find(e=>e.id===id);
